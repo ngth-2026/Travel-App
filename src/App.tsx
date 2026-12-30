@@ -189,7 +189,7 @@ export const App: React.FC = () => {
       <header className="top-bar">
         <div className="top-bar-inner">
           <div className="brand-group">
-            <img src="/icons/icon.svg" alt="" className="brand-icon" width={34} height={34} />
+            <img src="./icons/icon.svg" alt="" className="brand-icon" width={34} height={34} />
             <div>
               <h1 className="brand-title">FlyHK 旅伴</h1>
               <p className="brand-subtitle">香港出發機票與里數助手</p>
