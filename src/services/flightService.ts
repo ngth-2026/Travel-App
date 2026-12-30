@@ -1,4 +1,5 @@
 import {
+  buildAgencyBookingUrl,
   filterAndRankTrustedBookings,
   RawBookingOption,
   TrustedAgencyItem
@@ -12,8 +13,10 @@ import {
 import { storageService } from './storageService';
 import {
   BookingComparisonResult,
+  CachedRouteEntry,
   FlightOffer,
   FlightSearchParams,
+  FlightsCachePayload,
   TrackedRoute
 } from './types';
 
@@ -21,12 +24,81 @@ export interface FlightSearchResponse {
   offers: FlightOffer[];
   source: 'mock' | 'serpapi';
   resolvedDestination: ReturnType<typeof resolveDestination>;
+  cacheUpdatedAtHkt: string | null;
+  cachedDestinations: Array<{ code: string; cityZh: string; departDate: string; returnDate?: string | null }>;
+  usingCachedRealData: boolean;
   notice?: string;
 }
 
 export interface IFlightProvider {
   readonly name: 'mock' | 'serpapi';
   searchFlights(params: FlightSearchParams): Promise<FlightSearchResponse>;
+}
+
+/**
+ * Builds a live Google Flights search URL in HKD & Traditional Chinese for ad-hoc dates/routes.
+ */
+export function buildGoogleFlightsJumpUrl(params: {
+  origin: string;
+  destination: string;
+  departDate: string;
+  returnDate?: string;
+  tripType: 'roundtrip' | 'oneway';
+}): string {
+  const origin = (params.origin || 'HKG').toUpperCase();
+  const dest = (params.destination || 'NRT').toUpperCase();
+  const depart = params.departDate || '2027-04-10';
+  const query =
+    params.tripType === 'roundtrip' && params.returnDate
+      ? `Flights from ${origin} to ${dest} on ${depart} returning ${params.returnDate}`
+      : `One way flights from ${origin} to ${dest} on ${depart}`;
+
+  const qs = new URLSearchParams({
+    q: query,
+    curr: 'HKD',
+    hl: 'zh-TW',
+    gl: 'HK'
+  });
+  return `https://www.google.com/travel/flights?${qs.toString()}`;
+}
+
+export function buildTripComJumpUrl(params: {
+  origin: string;
+  destination: string;
+  departDate: string;
+  returnDate?: string;
+  tripType: 'roundtrip' | 'oneway';
+}): string {
+  return buildAgencyBookingUrl('trip-com', {
+    origin: params.origin,
+    destination: params.destination,
+    departDate: params.departDate,
+    returnDate: params.tripType === 'roundtrip' ? params.returnDate : undefined
+  });
+}
+
+let memoryCachePromise: Promise<FlightsCachePayload | null> | null = null;
+
+export async function fetchFlightsCache(forceRefresh = false): Promise<FlightsCachePayload | null> {
+  if (!forceRefresh && memoryCachePromise) {
+    return memoryCachePromise;
+  }
+
+  memoryCachePromise = (async () => {
+    try {
+      const res = await fetch('./data/flights_cache.json', { cache: 'no-cache' });
+      if (!res.ok) return null;
+      const data = (await res.json()) as FlightsCachePayload;
+      if (!data || typeof data !== 'object' || !Array.isArray(data.routes)) {
+        return null;
+      }
+      return data;
+    } catch {
+      return null;
+    }
+  })();
+
+  return memoryCachePromise;
 }
 
 /**
@@ -90,8 +162,15 @@ function applyClientFiltersAndSort(
 ): FlightOffer[] {
   // Align each offer's headline price and trusted count with currently enabled whitelist
   const aligned = offers.map((offer) => {
-    if (!offer.rawBookingOptions || offer.rawBookingOptions.length === 0) return offer;
-    const { trustedOffers } = filterAndRankTrustedBookings(offer.rawBookingOptions, whitelist, {
+    const sourceRaw =
+      offer.rawBookingOptions && offer.rawBookingOptions.length > 0
+        ? offer.rawBookingOptions
+        : offer.verifiedBookingOptions && offer.verifiedBookingOptions.length > 0
+          ? offer.verifiedBookingOptions
+          : null;
+
+    if (!sourceRaw) return offer;
+    const { trustedOffers } = filterAndRankTrustedBookings(sourceRaw, whitelist, {
       airlineCode: offer.airlineCode,
       airlineNameZh: offer.airlineNameZh
     });
@@ -125,13 +204,13 @@ function applyClientFiltersAndSort(
 }
 
 /**
- * Realistic Hong Kong Mock Flight Provider (Phase 1 default)
+ * Realistic Hong Kong Mock Flight Provider (graceful fallback when cache is empty or route not cached)
  */
 class MockFlightProvider implements IFlightProvider {
   readonly name = 'mock' as const;
 
   async searchFlights(params: FlightSearchParams): Promise<FlightSearchResponse> {
-    await new Promise((r) => setTimeout(r, 120));
+    await new Promise((r) => setTimeout(r, 100));
     const resolved = resolveDestination(params.destinationQuery);
     const settings = storageService.getSettings();
     const rawOffers = generateMockOffers({
@@ -147,7 +226,10 @@ class MockFlightProvider implements IFlightProvider {
     return {
       offers: applyClientFiltersAndSort(rawOffers, params, settings.trustedAgencies),
       source: 'mock',
-      resolvedDestination: resolved
+      resolvedDestination: resolved,
+      cacheUpdatedAtHkt: null,
+      cachedDestinations: [],
+      usingCachedRealData: false
     };
   }
 }
@@ -292,7 +374,8 @@ class SerpApiFlightProvider implements IFlightProvider {
       priceHkd: Number(item.price || 0),
       baggageNote: knownAirline?.baggageNote || '以航空公司票價規則為準',
       aircraft: String(firstLeg.airplane || '客機'),
-      bookingToken: item.booking_token ? String(item.booking_token) : undefined
+      bookingToken: item.booking_token ? String(item.booking_token) : undefined,
+      isRealData: true
     };
   }
 
@@ -318,9 +401,31 @@ class SerpApiFlightProvider implements IFlightProvider {
     return {
       offers: applyClientFiltersAndSort(mapped, params, settings.trustedAgencies),
       source: 'serpapi',
-      resolvedDestination: resolved
+      resolvedDestination: resolved,
+      cacheUpdatedAtHkt: null,
+      cachedDestinations: [],
+      usingCachedRealData: false
     };
   }
+}
+
+function findMatchingCachedRoute(
+  cache: FlightsCachePayload,
+  origin: string,
+  resolvedDest: ReturnType<typeof resolveDestination>,
+  rawQuery: string
+): CachedRouteEntry | undefined {
+  const normOrigin = (origin || 'HKG').toUpperCase();
+  const qUpper = rawQuery.trim().toUpperCase();
+
+  return cache.routes.find((entry) => {
+    if ((entry.origin || 'HKG').toUpperCase() !== normOrigin) return false;
+    const entryDest = (entry.destination || '').toUpperCase();
+    if (entryDest === qUpper) return true;
+    if (resolvedDest.searchCodes.includes(entryDest)) return true;
+    if (entry.destinationCityZh && entry.destinationCityZh === resolvedDest.cityZh) return true;
+    return false;
+  });
 }
 
 class FlightService {
@@ -335,25 +440,85 @@ class FlightService {
   }
 
   async searchFlights(params: FlightSearchParams): Promise<FlightSearchResponse> {
+    const resolved = resolveDestination(params.destinationQuery);
+    const settings = storageService.getSettings();
+    const cache = await fetchFlightsCache();
+
+    const cachedDestinations =
+      cache && cache.source === 'serpapi'
+        ? cache.routes
+            .filter((r) => Array.isArray(r.flights) && r.flights.length > 0)
+            .map((r) => ({
+              code: r.destination,
+              cityZh: r.destinationCityZh,
+              departDate: r.departDate,
+              returnDate: r.returnDate
+            }))
+        : [];
+
+    // 1. Prefer real Google Flights data from public/data/flights_cache.json when available for this route
+    if (cache && cache.source === 'serpapi' && cache.routes.length > 0) {
+      const matchedRoute = findMatchingCachedRoute(
+        cache,
+        params.origin,
+        resolved,
+        params.destinationQuery
+      );
+
+      if (matchedRoute && Array.isArray(matchedRoute.flights) && matchedRoute.flights.length > 0) {
+        const realOffers: FlightOffer[] = matchedRoute.flights.map((f) => ({
+          ...f,
+          isRealData: true
+        }));
+
+        return {
+          offers: applyClientFiltersAndSort(realOffers, params, settings.trustedAgencies),
+          source: 'serpapi',
+          resolvedDestination: resolved,
+          cacheUpdatedAtHkt: cache.updatedAtHkt,
+          cachedDestinations,
+          usingCachedRealData: true
+        };
+      }
+    }
+
+    // 2. Direct frontend SerpApi mode if user manually configured key + proxy
     const provider = this.getActiveProvider();
     if (provider.name === 'serpapi') {
       try {
-        return await provider.searchFlights(params);
+        const liveRes = await provider.searchFlights(params);
+        return {
+          ...liveRes,
+          cacheUpdatedAtHkt: cache?.updatedAtHkt || null,
+          cachedDestinations
+        };
       } catch {
         const fallback = await this.mockProvider.searchFlights(params);
         return {
           ...fallback,
+          cacheUpdatedAtHkt: cache?.updatedAtHkt || null,
+          cachedDestinations,
           notice:
-            'SerpApi 連線失敗（瀏覽器可能受 CORS 限制或 API Key 無效），已暫時顯示香港模擬數據。建議填入 Proxy URL 或透過 GitHub Actions 後端定時查詢。'
+            'SerpApi 前端直連失敗（瀏覽器受 CORS 限制或金鑰無效），已退回香港模擬數據。建議透過 GitHub Actions 自動更新真實快取。'
         };
       }
     }
-    return provider.searchFlights(params);
+
+    // 3. Graceful fallback to realistic Hong Kong Mock Data
+    const mockRes = await this.mockProvider.searchFlights(params);
+    return {
+      ...mockRes,
+      cacheUpdatedAtHkt: cache?.updatedAtHkt || null,
+      cachedDestinations
+    };
   }
 
   /**
    * Fetches and strictly filters multi-platform booking quotes for a single flight.
-   * Supports SerpApi Google Flights `booking_options` (via `booking_token`) and Mock Data.
+   * Priority:
+   *  1. Real cached SerpApi `verifiedBookingOptions` / `rawBookingOptions` (re-filtered by live user whitelist)
+   *  2. Live SerpApi `booking_token` query (if frontend key + proxy configured)
+   *  3. Graceful fallback quotes / direct trusted search links
    */
   async getBookingOptions(
     offer: FlightOffer,
@@ -362,6 +527,54 @@ class FlightService {
     const settings = storageService.getSettings();
     const whitelist = whitelistOverride || settings.trustedAgencies;
 
+    // 1. Real cached SerpApi flight
+    if (offer.isRealData) {
+      const cachedRaw =
+        offer.rawBookingOptions && offer.rawBookingOptions.length > 0
+          ? offer.rawBookingOptions
+          : offer.verifiedBookingOptions || [];
+
+      if (cachedRaw.length > 0) {
+        const { trustedOffers, filteredOutCount } = filterAndRankTrustedBookings(
+          cachedRaw,
+          whitelist,
+          {
+            airlineCode: offer.airlineCode,
+            airlineNameZh: offer.airlineNameZh
+          }
+        );
+        return {
+          offers: trustedOffers,
+          filteredOutCount: filteredOutCount + (offer.filteredOutCount || 0),
+          source: 'serpapi'
+        };
+      }
+
+      // Real flight ranked #4+ (booking_options skipped to save SerpApi free quota):
+      // provide safe direct search links to official airline + enabled HK trusted OTAs
+      const fallbackLinks = generateMockBookingOptionsForOffer(offer).map((item) => ({
+        ...item,
+        priceHkd: offer.priceHkd,
+        fareClassNote: '點擊即時查閱最新連稅票價（節省 API 額度未預抓此班機細項）'
+      }));
+      const { trustedOffers, filteredOutCount } = filterAndRankTrustedBookings(
+        fallbackLinks,
+        whitelist,
+        {
+          airlineCode: offer.airlineCode,
+          airlineNameZh: offer.airlineNameZh
+        }
+      );
+      return {
+        offers: trustedOffers,
+        filteredOutCount,
+        source: 'serpapi',
+        notice:
+          '為節省每月 250 次 SerpApi 免費額度，系統僅針對每條航線最便宜的前 3 班抓取多平台細項報價；以下提供官網及可信代理即時跳轉連結。'
+      };
+    }
+
+    // 2. Direct frontend SerpApi mode
     if (
       settings.dataSource === 'serpapi' &&
       settings.serpApiKey.trim() &&
@@ -374,7 +587,6 @@ class FlightService {
       try {
         return await serpProvider.fetchBookingOptions(offer, whitelist);
       } catch {
-        // Fallback smoothly to mock quotes if browser hits CORS
         const fallbackRaw =
           offer.rawBookingOptions || generateMockBookingOptionsForOffer(offer);
         const filtered = filterAndRankTrustedBookings(fallbackRaw, whitelist, {
@@ -390,6 +602,7 @@ class FlightService {
       }
     }
 
+    // 3. Mock data mode
     await new Promise((r) => setTimeout(r, 90));
     const rawOptions = offer.rawBookingOptions || generateMockBookingOptionsForOffer(offer);
     const { trustedOffers, filteredOutCount } = filterAndRankTrustedBookings(

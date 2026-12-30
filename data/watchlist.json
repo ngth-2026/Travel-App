@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "currency": "HKD",
+  "note": "編輯此檔案即可控制 GitHub Actions 每日自動用 SerpApi 查詢的真實航線（建議維持 2-3 條以節省每月 250 次免費額度）。",
+  "routes": [
+    {
+      "id": "watch-hkg-nrt",
+      "origin": "HKG",
+      "destination": "NRT",
+      "destinationCityZh": "東京",
+      "dateMode": "specific",
+      "departDate": "2027-04-10",
+      "returnDate": "2027-04-15",
+      "tripType": "roundtrip",
+      "flightType": "direct",
+      "airlineCategory": "all",
+      "preferredAirlines": [],
+      "targetPriceHkd": 2600
+    },
+    {
+      "id": "watch-hkg-kix",
+      "origin": "HKG",
+      "destination": "KIX",
+      "destinationCityZh": "大阪",
+      "dateMode": "specific",
+      "departDate": "2027-05-01",
+      "returnDate": "2027-05-05",
+      "tripType": "roundtrip",
+      "flightType": "direct",
+      "airlineCategory": "all",
+      "preferredAirlines": [],
+      "targetPriceHkd": 2200
+    }
+  ],
+  "asia_miles_reminders": [
+    {
+      "id": "am-hkg-tyo-2028",
+      "origin": "HKG",
+      "destination": "TYO",
+      "destinationCityZh": "東京",
+      "departDate": "2028-01-15",
+      "cabin": "business",
+      "notifyDaysBefore": [7, 1, 0]
+    }
+  ]
+}

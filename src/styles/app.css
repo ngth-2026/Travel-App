@@ -2361,6 +2361,123 @@ button {
   background: #ffffff;
 }
 
+/* Real vs Mock Data Status Bar */
+.data-status-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  border-radius: 14px;
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  font-size: 0.79rem;
+}
+
+.data-status-bar.status-real {
+  background: #f0faf5;
+  border-color: rgba(13, 122, 82, 0.24);
+}
+
+.data-status-bar.status-mock {
+  background: #fcfaf4;
+  border-color: rgba(154, 109, 31, 0.2);
+}
+
+.status-left {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 999px;
+}
+
+.status-pill.pill-real {
+  background: #dff4ea;
+  color: #0b6e47;
+}
+
+.status-pill.pill-mock {
+  background: #f7ebd2;
+  color: #8a5f14;
+}
+
+.status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.status-updated {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--ink-secondary);
+  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.status-cached-shortcuts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.76rem;
+  color: var(--ink-secondary);
+}
+
+.cached-route-chip {
+  border: 1px solid rgba(0, 93, 91, 0.28);
+  background: #ffffff;
+  color: var(--primary-ink);
+  font-size: 0.74rem;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 999px;
+}
+
+.cached-route-chip:hover {
+  background: var(--primary-soft);
+}
+
+/* Quick-Jump External Search Bar */
+.live-jump-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  border-top: 1px solid var(--border);
+  padding-top: 12px;
+}
+
+.live-jump-label {
+  font-size: 0.78rem;
+  color: var(--ink-muted);
+  font-weight: 600;
+}
+
+.live-jump-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.live-jump-btn {
+  color: var(--primary-ink);
+}
+
 /* Desktop & Mobile Responsive Breakpoints */
 @media (min-width: 720px) {
   .modal-backdrop {

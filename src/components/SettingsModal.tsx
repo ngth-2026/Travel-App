@@ -128,12 +128,13 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
   const handleCopySecretsGuide = async () => {
     const text = [
-      '# GitHub Repository Secrets 清單 (.github/workflows/price-check.yml)',
+      '# GitHub Repository Secrets 清單 (.github/workflows/flight-alert.yml)',
       `SERPAPI_KEY=${draft.serpApiKey || '<填入你的 SerpApi API Key>'}`,
-      `TELEGRAM_BOT_TOKEN=${draft.telegram.botToken || '<填入 Telegram Bot Token>'}`,
-      `TELEGRAM_CHAT_ID=${draft.telegram.chatId || '<填入 Telegram Chat ID>'}`,
-      `RESEND_API_KEY=${draft.email.apiKey || '<填入 Resend API Key>'}`,
-      `ALERT_EMAIL=${draft.email.recipient || '<填入收件 Email>'}`
+      `GMAIL_USER=${draft.email.recipient || '<填入發信 Gmail 地址>'}`,
+      'GMAIL_APP_PASSWORD=<填入 Gmail 16位應用程式密碼>',
+      `ALERT_EMAIL=${draft.email.recipient || '<填入收件 Email>'}`,
+      `TELEGRAM_BOT_TOKEN=${draft.telegram.botToken || '<選填：Telegram Bot Token>'}`,
+      `TELEGRAM_CHAT_ID=${draft.telegram.chatId || '<選填：Telegram Chat ID>'}`
     ].join('\n');
 
     try {
@@ -422,7 +423,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               <div className="settings-group-title">
                 <Github size={16} /> GitHub Actions 定時自動檢查
               </div>
-              <span className="workflow-badge">.github/workflows/price-check.yml</span>
+              <span className="workflow-badge">.github/workflows/flight-alert.yml</span>
             </div>
 
             <div className="settings-fields">

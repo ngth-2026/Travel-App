@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "source": "empty",
+  "updatedAtHkt": null,
+  "updatedAtIso": null,
+  "quotaSummary": {
+    "serpApiCallsUsed": 0
+  },
+  "routes": []
+}

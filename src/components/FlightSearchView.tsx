@@ -6,6 +6,8 @@ import {
   Check,
   ChevronDown,
   ChevronUp,
+  Clock,
+  ExternalLink,
   Filter,
   Luggage,
   Plane,
@@ -14,8 +16,12 @@ import {
   SlidersHorizontal
 } from 'lucide-react';
 import { TrustedAgencyItem } from '../config/trustedAgencies';
-import { AIRLINES, DESTINATIONS } from '../services/mockFlightData';
-import { flightService } from '../services/flightService';
+import { AIRLINES, DESTINATIONS, resolveDestination } from '../services/mockFlightData';
+import {
+  buildGoogleFlightsJumpUrl,
+  buildTripComJumpUrl,
+  flightService
+} from '../services/flightService';
 import {
   AirlineCategoryFilter,
   DateMode,
@@ -81,6 +87,11 @@ export const FlightSearchView: React.FC<FlightSearchViewProps> = ({
   const [offers, setOffers] = useState<FlightOffer[]>([]);
   const [loading, setLoading] = useState(false);
   const [dataSource, setDataSource] = useState<'mock' | 'serpapi'>('mock');
+  const [cacheUpdatedAtHkt, setCacheUpdatedAtHkt] = useState<string | null>(null);
+  const [cachedDestinations, setCachedDestinations] = useState<
+    Array<{ code: string; cityZh: string; departDate: string; returnDate?: string | null }>
+  >([]);
+  const [usingCachedRealData, setUsingCachedRealData] = useState(false);
   const [notice, setNotice] = useState<string | undefined>(undefined);
   const [resolvedLabel, setResolvedLabel] = useState('東京 (NRT/HND)');
   const [comparingOffer, setComparingOffer] = useState<FlightOffer | null>(null);
@@ -122,8 +133,13 @@ export const FlightSearchView: React.FC<FlightSearchViewProps> = ({
       if (!cancelled) {
         setOffers(res.offers);
         setDataSource(res.source);
+        setCacheUpdatedAtHkt(res.cacheUpdatedAtHkt);
+        setCachedDestinations(res.cachedDestinations);
+        setUsingCachedRealData(res.usingCachedRealData);
         setNotice(res.notice);
-        setResolvedLabel(`${res.resolvedDestination.cityZh} (${res.resolvedDestination.searchCodes.join('/')})`);
+        setResolvedLabel(
+          `${res.resolvedDestination.cityZh} (${res.resolvedDestination.searchCodes.join('/')})`
+        );
         setLoading(false);
       }
     };
@@ -154,8 +170,74 @@ export const FlightSearchView: React.FC<FlightSearchViewProps> = ({
 
   const popularDestinations = DESTINATIONS.filter((d) => d.popular);
 
+  const liveJumpUrls = useMemo(() => {
+    const dest = resolveDestination(destinationQuery);
+    const destCode = dest.searchCodes[0] || dest.code;
+    const jumpDepart = dateMode === 'flexible' ? `${flexibleMonth}-10` : departDate;
+    const jumpReturn =
+      tripType === 'roundtrip'
+        ? dateMode === 'flexible'
+          ? `${flexibleMonth}-15`
+          : returnDate
+        : undefined;
+
+    return {
+      googleFlights: buildGoogleFlightsJumpUrl({
+        origin,
+        destination: destCode,
+        departDate: jumpDepart,
+        returnDate: jumpReturn,
+        tripType
+      }),
+      tripCom: buildTripComJumpUrl({
+        origin,
+        destination: destCode,
+        departDate: jumpDepart,
+        returnDate: jumpReturn,
+        tripType
+      })
+    };
+  }, [origin, destinationQuery, dateMode, flexibleMonth, departDate, returnDate, tripType]);
+
   return (
     <div className="view-stack">
+      {/* Real vs Mock Data Status & Last Updated Strip */}
+      <div
+        className={`data-status-bar ${dataSource === 'serpapi' ? 'status-real' : 'status-mock'}`}
+        role="status"
+      >
+        <div className="status-left">
+          <span
+            className={`status-pill ${dataSource === 'serpapi' ? 'pill-real' : 'pill-mock'}`}
+          >
+            <span className="status-dot" aria-hidden="true" />
+            {dataSource === 'serpapi' ? '真實數據 · Google Flights' : '模擬數據'}
+          </span>
+          <span className="status-updated">
+            <Clock size={13} />
+            {cacheUpdatedAtHkt
+              ? `最後更新：${cacheUpdatedAtHkt}`
+              : '尚未執行首次 SerpApi 排程，現顯示香港模擬票價'}
+          </span>
+        </div>
+
+        {!usingCachedRealData && cachedDestinations.length > 0 && (
+          <div className="status-cached-shortcuts">
+            <span>已有真實快取：</span>
+            {cachedDestinations.map((cd) => (
+              <button
+                key={`${cd.code}-${cd.departDate}`}
+                type="button"
+                className="cached-route-chip"
+                onClick={() => setDestinationQuery(cd.cityZh)}
+              >
+                {cd.cityZh} {cd.code}
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+
       {/* Search Box Card */}
       <section className="card search-card" aria-label="機票搜尋條件">
         <div className="search-top-row">
@@ -316,6 +398,30 @@ export const FlightSearchView: React.FC<FlightSearchViewProps> = ({
             </div>
           </label>
         )}
+        {/* Live External Search Shortcuts */}
+        <div className="live-jump-bar">
+          <span className="live-jump-label">臨時查其他日期或未追蹤航線：</span>
+          <div className="live-jump-actions">
+            <a
+              id="link-jump-google-flights"
+              href={liveJumpUrls.googleFlights}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn btn-secondary btn-sm live-jump-btn"
+            >
+              即時查 Google Flights <ExternalLink size={13} />
+            </a>
+            <a
+              id="link-jump-trip-com"
+              href={liveJumpUrls.tripCom}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn btn-secondary btn-sm live-jump-btn"
+            >
+              即時查 Trip.com <ExternalLink size={13} />
+            </a>
+          </div>
+        </div>
       </section>
 
       {/* Filter Panel */}

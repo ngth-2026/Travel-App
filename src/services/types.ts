@@ -62,8 +62,42 @@ export interface FlightOffer {
   bookingToken?: string;
   /** Raw unverified booking quotes (mock or pre-fetched) before whitelist filtering */
   rawBookingOptions?: RawBookingOption[];
+  /** Pre-verified trusted booking quotes stored in public/data/flights_cache.json */
+  verifiedBookingOptions?: VerifiedBookingOption[];
+  /** Number of unverified agencies filtered out when building cache */
+  filteredOutCount?: number;
   /** Number of verified trusted booking options available under current whitelist */
   trustedPlatformCount?: number;
+  /** True when this flight came from live/cached SerpApi Google Flights data */
+  isRealData?: boolean;
+}
+
+export interface CachedRouteEntry {
+  routeId: string;
+  origin: string;
+  destination: string;
+  destinationCityZh: string;
+  dateMode?: DateMode;
+  departDate: string;
+  returnDate?: string | null;
+  flexibleMonth?: string | null;
+  tripType: TripType;
+  targetPriceHkd: number;
+  lowestPriceHkd: number | null;
+  isTargetHit: boolean;
+  flights: FlightOffer[];
+}
+
+export interface FlightsCachePayload {
+  version: number;
+  source: 'serpapi' | 'empty';
+  updatedAtHkt: string | null;
+  updatedAtIso: string | null;
+  quotaSummary?: {
+    serpApiCallsUsed?: number;
+    maxQuotesPerRoute?: number;
+  };
+  routes: CachedRouteEntry[];
 }
 
 export interface BookingComparisonResult {

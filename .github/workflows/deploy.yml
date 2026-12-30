@@ -4,6 +4,11 @@ on:
   push:
     branches:
       - main
+  workflow_run:
+    workflows:
+      - FlyHK Real Flight Price & Asia Miles Alert
+    types:
+      - completed
   workflow_dispatch:
 
 permissions:
