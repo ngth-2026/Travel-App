@@ -532,6 +532,12 @@ def check_asia_miles_alerts(reminders: list[dict[str, Any]]) -> list[str]:
     alerts: list[str] = []
     today_hkt = datetime.now(HKT).date()
 
+    cabin_map = {
+        "economy": "經濟艙",
+        "premium_economy": "特選經濟艙",
+        "business": "商務艙",
+    }
+
     for item in reminders:
         depart_str = str(item.get("departDate") or "")
         try:
@@ -544,19 +550,29 @@ def check_asia_miles_alerts(reminders: list[dict[str, Any]]) -> list[str]:
         notify_days = item.get("notifyDaysBefore") or [7, 1, 0]
 
         if days_left in notify_days:
+            origin = str(item.get("origin") or "HKG").upper()
             city = item.get("destinationCityZh") or item.get("destination") or ""
-            code = item.get("destination") or ""
-            cabin = "商務艙" if item.get("cabin") == "business" else "經濟艙"
+            code = str(item.get("destination") or "TYO").upper()
+            cabin = cabin_map.get(str(item.get("cabin") or "economy"), "經濟艙")
+            adults = int(item.get("adults") or 1)
+            children = int(item.get("children") or 0)
+            pax_str = f"{adults}大{children}小" if children > 0 else f"{adults}位成人"
+            seats_url = (
+                f"https://seats.aero/search?origins={origin}&destinations={code}"
+                f"&date={depart_str}&sources=cathay"
+            )
+
             if days_left == 0:
-                status_text = "🚨 今日 08:00 HKT 正式開放兌換！"
+                status_text = "🚨 今日 08:00 HKT 正式開放兌換！（現為 07:35 提前提醒，請立即登入準備）"
             else:
                 status_text = f"⏰ 距離放飛仲有 {days_left} 日（{release_dt.isoformat()} 08:00 HKT）"
             alerts.append(
                 f"【Asia Miles 360 日放飛提醒】\n"
-                f"航線：HKG ✈ {city} ({code}) · {cabin}\n"
+                f"航線：{origin} ✈ {city} ({code}) · {cabin}（{pax_str}）\n"
                 f"出發日期：{depart_str}\n"
                 f"{status_text}\n"
-                f"兌換連結：https://www.cathaypacific.com/cx/zh_HK/book-a-trip/redeem-flights/redeem-flight-awards.html"
+                f"Seats.aero 即時查位：{seats_url}\n"
+                f"國泰官網直接兌換：https://www.cathaypacific.com/cx/zh_HK/book-a-trip/redeem-flights/redeem-flight-awards.html"
             )
 
     return alerts

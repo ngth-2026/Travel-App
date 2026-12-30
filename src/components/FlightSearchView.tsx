@@ -1,7 +1,9 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   ArrowRight,
+  Award,
   BellPlus,
+  BellRing,
   Calendar,
   Check,
   ChevronDown,
@@ -16,6 +18,7 @@ import {
   SlidersHorizontal
 } from 'lucide-react';
 import { TrustedAgencyItem } from '../config/trustedAgencies';
+import { buildSeatsAeroSearchUrl, CATHAY_REDEEM_URL } from '../services/asiaMilesService';
 import { AIRLINES, DESTINATIONS } from '../services/mockFlightData';
 import {
   buildGoogleFlightsJumpUrl,
@@ -36,6 +39,7 @@ import {
   TripType
 } from '../services/types';
 import { BookingComparisonModal } from './BookingComparisonModal';
+import { FreeAlertContext, FreeAwardAlertModal } from './FreeAwardAlertModal';
 
 interface FlightSearchViewProps {
   watchlist: TrackedRoute[];
@@ -262,6 +266,8 @@ export const FlightSearchView: React.FC<FlightSearchViewProps> = ({
     return selectedDateLabel;
   }, [viewingOtherCachedRoute, usingCachedRealData, matchedCachedRoute, selectedDateLabel]);
 
+  const [alertGuideContext, setAlertGuideContext] = useState<FreeAlertContext | null>(null);
+
   const liveJumpUrls = useMemo(() => {
     const originCode = resolveJumpIataCode(origin, 'HKG');
     const destCode = resolveJumpIataCode(destinationQuery, 'TYO');
@@ -275,6 +281,9 @@ export const FlightSearchView: React.FC<FlightSearchViewProps> = ({
         : undefined;
 
     return {
+      originCode,
+      destCode,
+      jumpDepart,
       googleFlights: buildGoogleFlightsJumpUrl({
         origin: originCode,
         destination: destCode,
@@ -288,6 +297,11 @@ export const FlightSearchView: React.FC<FlightSearchViewProps> = ({
         departDate: jumpDepart,
         returnDate: jumpReturn,
         tripType
+      }),
+      seatsAero: buildSeatsAeroSearchUrl({
+        origin: originCode,
+        destination: destCode,
+        departDate: jumpDepart
       })
     };
   }, [origin, destinationQuery, dateMode, flexibleMonth, departDate, returnDate, tripType]);
@@ -742,6 +756,49 @@ export const FlightSearchView: React.FC<FlightSearchViewProps> = ({
         </div>
       </div>
 
+      {/* Asia Miles Instant Award Seat Check Strip on Search Results Page */}
+      <div className="search-am-strip">
+        <div className="search-am-label">
+          <Award size={15} />
+          <span>想用 Asia Miles 換呢條線？即時查國泰獎勵機位：</span>
+        </div>
+        <div className="card-trio-actions">
+          <a
+            id="btn-search-seats-aero"
+            href={liveJumpUrls.seatsAero}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="trio-link trio-seats"
+          >
+            查即時里數機位 (Seats.aero) <ExternalLink size={12} />
+          </a>
+          <a
+            id="btn-search-cathay-redeem"
+            href={CATHAY_REDEEM_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="trio-link trio-cathay"
+          >
+            國泰官網直接兌換 <ExternalLink size={12} />
+          </a>
+          <button
+            type="button"
+            id="btn-search-free-alert"
+            className="trio-link trio-alert"
+            onClick={() =>
+              setAlertGuideContext({
+                originCode: liveJumpUrls.originCode,
+                destCode: liveJumpUrls.destCode,
+                cityZh: resolvedLabel.split(' ')[0] || liveJumpUrls.destCode,
+                departDate: liveJumpUrls.jumpDepart
+              })
+            }
+          >
+            <BellRing size={12} /> 設定免費放位提醒
+          </button>
+        </div>
+      </div>
+
       {/* Flight Result Cards */}
       {loading ? (
         <div className="empty-state card">正在搜尋香港出發最新航班...</div>
@@ -901,6 +958,11 @@ export const FlightSearchView: React.FC<FlightSearchViewProps> = ({
         trustedAgencies={trustedAgencies}
         onClose={() => setComparingOffer(null)}
         onOpenWhitelistSettings={onOpenSettings}
+      />
+
+      <FreeAwardAlertModal
+        context={alertGuideContext}
+        onClose={() => setAlertGuideContext(null)}
       />
     </div>
   );

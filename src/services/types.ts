@@ -9,7 +9,7 @@ export type FlightTypeFilter = 'all' | 'direct' | 'connecting';
 export type AirlineCategoryFilter = 'all' | 'traditional' | 'lcc';
 export type DateMode = 'specific' | 'flexible';
 export type TripType = 'roundtrip' | 'oneway';
-export type CabinClass = 'economy' | 'business';
+export type CabinClass = 'economy' | 'premium_economy' | 'business';
 export type FlightSortBy = 'price_asc' | 'duration_asc' | 'depart_asc';
 export type AppTab = 'flights' | 'asiamiles' | 'itinerary' | 'stays';
 export type FlightsSubTab = 'search' | 'watchlist';
@@ -180,12 +180,16 @@ export interface AsiaMilesRouteChart {
   distanceMiles: number;
   economyOneWay: number;
   economyRoundTrip: number;
+  premiumEconomyOneWay: number;
+  premiumEconomyRoundTrip: number;
   businessOneWay: number;
   businessRoundTrip: number;
   estimatedTaxOneWayHkd: number;
   estimatedTaxRoundTripHkd: number;
   cashEconomyOneWayHkd: number;
   cashEconomyRoundTripHkd: number;
+  cashPremiumEconomyOneWayHkd: number;
+  cashPremiumEconomyRoundTripHkd: number;
   cashBusinessOneWayHkd: number;
   cashBusinessRoundTripHkd: number;
   tipZh: string;
@@ -194,7 +198,7 @@ export interface AsiaMilesRouteChart {
 export interface AsiaMilesReminderSelection {
   sevenDays: boolean;
   oneDay: boolean;
-  sameDay0745: boolean;
+  sameDay0735: boolean;
 }
 
 export interface SavedMilesReminder {
@@ -204,6 +208,8 @@ export interface SavedMilesReminder {
   departDate: string; // YYYY-MM-DD
   releaseDateStr: string; // YYYY-MM-DD
   cabin: CabinClass;
+  adults?: number;
+  children?: number;
   reminders: AsiaMilesReminderSelection;
   createdAt: string;
 }

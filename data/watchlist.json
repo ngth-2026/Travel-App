@@ -40,6 +40,8 @@
       "destinationCityZh": "東京",
       "departDate": "2028-01-15",
       "cabin": "business",
+      "adults": 2,
+      "children": 1,
       "notifyDaysBefore": [7, 1, 0]
     }
   ]

@@ -2514,6 +2514,382 @@ button {
   background: #ffffff;
 }
 
+/* Asia Miles Upgrade: 3-Cabin, Passengers, Total Compare & Quick Trio */
+.pill-switch.pill-switch-3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.am-inputs-grid-2 {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  gap: 10px;
+}
+
+.am-selector-row {
+  display: grid;
+  grid-template-columns: 1.45fr 1fr;
+  gap: 10px;
+}
+
+.pax-selector-panel {
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.pax-panel-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.pax-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.84rem;
+  color: var(--ink-secondary);
+}
+
+.pax-preset-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.pax-preset-btn {
+  border: 1px solid var(--border-strong);
+  background: #ffffff;
+  color: var(--ink-secondary);
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+
+.pax-preset-btn.active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #ffffff;
+}
+
+.pax-steppers-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.pax-stepper-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  padding: 8px 11px;
+}
+
+.pax-stepper-row strong {
+  display: block;
+  font-size: 0.85rem;
+}
+
+.pax-stepper-row small {
+  display: block;
+  font-size: 0.71rem;
+  color: var(--ink-muted);
+}
+
+.stepper-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.stepper-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-subtle);
+  color: var(--ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.stepper-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.stepper-val {
+  min-width: 18px;
+  text-align: center;
+  font-weight: 800;
+  font-size: 0.95rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.am-total-compare-box {
+  border: 1px solid rgba(0, 93, 91, 0.22);
+  background: linear-gradient(180deg, #f3faf9 0%, #ffffff 65%);
+  border-radius: 15px;
+  padding: 14px 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.am-total-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.am-total-head strong {
+  display: block;
+  font-size: 0.95rem;
+}
+
+.am-total-pax-sub {
+  display: block;
+  font-size: 0.77rem;
+  color: var(--ink-muted);
+  margin-top: 2px;
+}
+
+.am-total-metrics {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 11px 13px;
+}
+
+.am-total-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.am-total-miles {
+  font-size: 1.32rem;
+  font-weight: 800;
+  color: var(--primary-ink);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+}
+
+.am-total-miles small {
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.am-total-cash {
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+}
+
+.am-quick-trio {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Compact 3-button action strip on every Asia Miles route card & Search Results page */
+.card-trio-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.trio-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  padding: 6px 10px;
+  border-radius: 9px;
+  text-decoration: none;
+  border: 1px solid transparent;
+  transition: all 0.14s ease;
+  white-space: nowrap;
+}
+
+.trio-seats {
+  background: var(--primary);
+  color: #ffffff;
+}
+
+.trio-seats:hover {
+  background: var(--primary-hover);
+}
+
+.trio-cathay {
+  background: var(--gold-bg);
+  color: var(--gold);
+  border-color: var(--gold-border);
+}
+
+.trio-cathay:hover {
+  background: #f9eccb;
+}
+
+.trio-alert {
+  background: #ffffff;
+  color: var(--ink-secondary);
+  border-color: var(--border-strong);
+}
+
+.trio-alert:hover {
+  background: var(--surface-subtle);
+  color: var(--ink);
+}
+
+.saved-reminder-card-item {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 11px 12px;
+  border-radius: 12px;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+}
+
+.saved-reminder-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+/* Flight Search Results Asia Miles Quick Strip */
+.search-am-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  background: #f3faf9;
+  border: 1px solid rgba(0, 93, 91, 0.2);
+  border-radius: 14px;
+  padding: 11px 14px;
+}
+
+.search-am-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.81rem;
+  font-weight: 700;
+  color: var(--primary-ink);
+}
+
+/* Free Award Alert Guide Modal */
+.alert-guide-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.alert-guide-card {
+  border: 1px solid var(--border-strong);
+  background: var(--surface-subtle);
+  border-radius: 13px;
+  padding: 13px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.alert-guide-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 0.9rem;
+}
+
+.guide-pill {
+  font-size: 0.7rem;
+  font-weight: 700;
+  background: var(--primary-soft);
+  color: var(--primary-ink);
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.alert-guide-card p {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--ink-secondary);
+  line-height: 1.5;
+}
+
+.alert-guide-card code,
+.alert-guide-tip code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.76rem;
+  background: rgba(17, 27, 27, 0.06);
+  padding: 1px 5px;
+  border-radius: 5px;
+}
+
+.alert-guide-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.alert-guide-tip {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  background: var(--gold-bg);
+  border: 1px solid var(--gold-border);
+  border-radius: 13px;
+  padding: 11px 13px;
+  color: #6b490c;
+}
+
+.alert-guide-tip svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.alert-guide-tip strong {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.83rem;
+}
+
+.alert-guide-tip p {
+  margin: 4px 0 0;
+  font-size: 0.78rem;
+  color: var(--ink-secondary);
+  line-height: 1.45;
+}
+
 /* Desktop & Mobile Responsive Breakpoints */
 @media (min-width: 720px) {
   .modal-backdrop {
@@ -2529,6 +2905,10 @@ button {
   .route-inputs-grid,
   .date-inputs-grid,
   .am-inputs-grid,
+  .am-inputs-grid-2,
+  .am-selector-row,
+  .pax-steppers-grid,
+  .am-total-metrics,
   .reminder-checkbox-grid,
   .miles-chart-grid,
   .settings-fields.two-col,
@@ -2571,7 +2951,8 @@ button {
     align-items: flex-start;
   }
 
-  .am-action-row .btn {
+  .am-action-row .btn,
+  .am-quick-trio .btn {
     flex: 1 1 auto;
   }
 }

@@ -2,8 +2,8 @@ name: FlyHK Real Flight Price & Asia Miles Alert
 
 on:
   schedule:
-    # Daily at 00:00 UTC (08:00 HKT) — keeps SerpApi usage within 250 free calls/month
-    - cron: '0 0 * * *'
+    # Daily at 23:35 UTC = 07:35 HKT (25 mins before Cathay 08:00 HKT 360-day award release!)
+    - cron: '35 23 * * *'
   workflow_dispatch:
 
 permissions:
