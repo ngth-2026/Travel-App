@@ -10,8 +10,10 @@ import {
   Luggage,
   Plane,
   Search,
+  ShieldCheck,
   SlidersHorizontal
 } from 'lucide-react';
+import { TrustedAgencyItem } from '../config/trustedAgencies';
 import { AIRLINES, DESTINATIONS } from '../services/mockFlightData';
 import { flightService } from '../services/flightService';
 import {
@@ -24,11 +26,14 @@ import {
   TrackedRoute,
   TripType
 } from '../services/types';
+import { BookingComparisonModal } from './BookingComparisonModal';
 
 interface FlightSearchViewProps {
   watchlist: TrackedRoute[];
+  trustedAgencies: TrustedAgencyItem[];
   onTrackOffer: (offer: FlightOffer, searchContext: FlightSearchParams) => void;
   onJumpToWatchlist: () => void;
+  onOpenSettings: () => void;
 }
 
 const FLEXIBLE_MONTHS = [
@@ -54,8 +59,10 @@ function formatDurationZh(minutes: number): string {
 
 export const FlightSearchView: React.FC<FlightSearchViewProps> = ({
   watchlist,
+  trustedAgencies,
   onTrackOffer,
-  onJumpToWatchlist
+  onJumpToWatchlist,
+  onOpenSettings
 }) => {
   const [origin, setOrigin] = useState('HKG');
   const [destinationQuery, setDestinationQuery] = useState('東京');
@@ -76,6 +83,7 @@ export const FlightSearchView: React.FC<FlightSearchViewProps> = ({
   const [dataSource, setDataSource] = useState<'mock' | 'serpapi'>('mock');
   const [notice, setNotice] = useState<string | undefined>(undefined);
   const [resolvedLabel, setResolvedLabel] = useState('東京 (NRT/HND)');
+  const [comparingOffer, setComparingOffer] = useState<FlightOffer | null>(null);
 
   const currentParams: FlightSearchParams = useMemo(
     () => ({
@@ -123,7 +131,7 @@ export const FlightSearchView: React.FC<FlightSearchViewProps> = ({
     return () => {
       cancelled = true;
     };
-  }, [currentParams]);
+  }, [currentParams, trustedAgencies]);
 
   const toggleAirline = (code: string) => {
     setSelectedAirlines((prev) =>
@@ -552,7 +560,7 @@ export const FlightSearchView: React.FC<FlightSearchViewProps> = ({
                   </div>
                 </div>
 
-                {/* Footer Info & Track Action */}
+                {/* Footer Info & Actions */}
                 <div className="flight-card-footer">
                   <div className="flight-meta-notes">
                     <span className="meta-item">
@@ -565,29 +573,51 @@ export const FlightSearchView: React.FC<FlightSearchViewProps> = ({
                     </span>
                   </div>
 
-                  {tracked ? (
-                    <button
-                      type="button"
-                      className="btn btn-tracked"
-                      onClick={onJumpToWatchlist}
-                    >
-                      <Check size={15} /> 已在追蹤清單
-                    </button>
-                  ) : (
+                  <div className="flight-card-actions">
                     <button
                       type="button"
                       className="btn btn-primary"
-                      onClick={() => onTrackOffer(offer, currentParams)}
+                      onClick={() => setComparingOffer(offer)}
                     >
-                      <BellPlus size={15} /> 加入減價追蹤
+                      <ShieldCheck size={15} />
+                      比較價錢 / 購買
+                      {typeof offer.trustedPlatformCount === 'number' &&
+                        offer.trustedPlatformCount > 0 && (
+                          <span className="btn-inline-count">{offer.trustedPlatformCount}</span>
+                        )}
                     </button>
-                  )}
+
+                    {tracked ? (
+                      <button
+                        type="button"
+                        className="btn btn-tracked"
+                        onClick={onJumpToWatchlist}
+                      >
+                        <Check size={15} /> 已追蹤
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        className="btn btn-secondary"
+                        onClick={() => onTrackOffer(offer, currentParams)}
+                      >
+                        <BellPlus size={15} /> 加入減價追蹤
+                      </button>
+                    )}
+                  </div>
                 </div>
               </article>
             );
           })}
         </div>
       )}
+
+      <BookingComparisonModal
+        offer={comparingOffer}
+        trustedAgencies={trustedAgencies}
+        onClose={() => setComparingOffer(null)}
+        onOpenWhitelistSettings={onOpenSettings}
+      />
     </div>
   );
 };

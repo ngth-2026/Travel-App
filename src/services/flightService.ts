@@ -1,6 +1,21 @@
-import { AIRLINES, generateMockOffers, resolveDestination } from './mockFlightData';
+import {
+  filterAndRankTrustedBookings,
+  RawBookingOption,
+  TrustedAgencyItem
+} from '../config/trustedAgencies';
+import {
+  AIRLINES,
+  generateMockBookingOptionsForOffer,
+  generateMockOffers,
+  resolveDestination
+} from './mockFlightData';
 import { storageService } from './storageService';
-import { FlightOffer, FlightSearchParams, TrackedRoute } from './types';
+import {
+  BookingComparisonResult,
+  FlightOffer,
+  FlightSearchParams,
+  TrackedRoute
+} from './types';
 
 export interface FlightSearchResponse {
   offers: FlightOffer[];
@@ -14,8 +29,83 @@ export interface IFlightProvider {
   searchFlights(params: FlightSearchParams): Promise<FlightSearchResponse>;
 }
 
-function applyClientFiltersAndSort(offers: FlightOffer[], params: FlightSearchParams): FlightOffer[] {
-  let filtered = offers.filter((offer) => {
+/**
+ * Pure parser for SerpApi Google Flights `booking_options` response payload.
+ * Extracts agency name, price, baggage info, and booking_request.url, then strictly filters
+ * through the Official Airline + Hong Kong Trusted Agencies whitelist.
+ */
+export function parseSerpApiBookingOptions(
+  payload: Record<string, unknown>,
+  offer: FlightOffer,
+  whitelist: TrustedAgencyItem[]
+): {
+  offers: BookingComparisonResult['offers'];
+  filteredOutCount: number;
+} {
+  const rawList = Array.isArray(payload.booking_options)
+    ? (payload.booking_options as Record<string, unknown>[])
+    : [];
+
+  const normalized: RawBookingOption[] = [];
+
+  rawList.forEach((entry, idx) => {
+    const together = (entry.together || entry.departing || entry) as Record<string, unknown>;
+    if (!together || typeof together !== 'object') return;
+
+    const providerName = String(together.book_with || '').trim();
+    const priceNum = Number(together.price || 0);
+    const reqObj = (together.booking_request || {}) as Record<string, unknown>;
+    const bookingUrl = String(reqObj.url || '').trim();
+    if (!providerName || !Number.isFinite(priceNum) || priceNum <= 0 || !bookingUrl) {
+      return;
+    }
+
+    const baggagePrices = Array.isArray(together.baggage_prices)
+      ? (together.baggage_prices as string[]).join(' · ')
+      : undefined;
+
+    normalized.push({
+      id: `serp-opt-${idx}-${providerName.replace(/\s+/g, '')}`,
+      providerName,
+      priceHkd: Math.round(priceNum),
+      baggageNote: baggagePrices || offer.baggageNote,
+      bookingUrl,
+      isOfficialAirlineHint: Boolean(together.airline),
+      fareClassNote: together.option_title ? String(together.option_title) : undefined
+    });
+  });
+
+  const { trustedOffers, filteredOutCount } = filterAndRankTrustedBookings(normalized, whitelist, {
+    airlineCode: offer.airlineCode,
+    airlineNameZh: offer.airlineNameZh
+  });
+
+  return { offers: trustedOffers, filteredOutCount };
+}
+
+function applyClientFiltersAndSort(
+  offers: FlightOffer[],
+  params: FlightSearchParams,
+  whitelist: TrustedAgencyItem[]
+): FlightOffer[] {
+  // Align each offer's headline price and trusted count with currently enabled whitelist
+  const aligned = offers.map((offer) => {
+    if (!offer.rawBookingOptions || offer.rawBookingOptions.length === 0) return offer;
+    const { trustedOffers } = filterAndRankTrustedBookings(offer.rawBookingOptions, whitelist, {
+      airlineCode: offer.airlineCode,
+      airlineNameZh: offer.airlineNameZh
+    });
+    if (trustedOffers.length === 0) {
+      return { ...offer, trustedPlatformCount: 0 };
+    }
+    return {
+      ...offer,
+      priceHkd: trustedOffers[0].priceHkd,
+      trustedPlatformCount: trustedOffers.length
+    };
+  });
+
+  let filtered = aligned.filter((offer) => {
     if (params.flightType === 'direct' && offer.stops > 0) return false;
     if (params.flightType === 'connecting' && offer.stops === 0) return false;
     if (params.airlineCategory !== 'all' && offer.airlineCategory !== params.airlineCategory) return false;
@@ -41,9 +131,9 @@ class MockFlightProvider implements IFlightProvider {
   readonly name = 'mock' as const;
 
   async searchFlights(params: FlightSearchParams): Promise<FlightSearchResponse> {
-    // Brief realistic network feel without sluggishness
-    await new Promise((r) => setTimeout(r, 140));
+    await new Promise((r) => setTimeout(r, 120));
     const resolved = resolveDestination(params.destinationQuery);
+    const settings = storageService.getSettings();
     const rawOffers = generateMockOffers({
       origin: params.origin,
       destinationQuery: params.destinationQuery,
@@ -55,7 +145,7 @@ class MockFlightProvider implements IFlightProvider {
     });
 
     return {
-      offers: applyClientFiltersAndSort(rawOffers, params),
+      offers: applyClientFiltersAndSort(rawOffers, params, settings.trustedAgencies),
       source: 'mock',
       resolvedDestination: resolved
     };
@@ -64,7 +154,7 @@ class MockFlightProvider implements IFlightProvider {
 
 /**
  * SerpApi (Google Flights) Provider Adapter
- * Ready to switch once API key & CORS proxy (or backend endpoint) are configured in Settings.
+ * Supports both initial search (`engine=google_flights`) and `booking_token` multi-platform quotes.
  */
 class SerpApiFlightProvider implements IFlightProvider {
   readonly name = 'serpapi' as const;
@@ -96,7 +186,7 @@ class SerpApiFlightProvider implements IFlightProvider {
     }
 
     if (params.flightType === 'direct') {
-      query.set('stops', '1'); // SerpApi stops=1 means nonstop only
+      query.set('stops', '1');
     }
 
     if (params.selectedAirlines.length > 0) {
@@ -105,6 +195,49 @@ class SerpApiFlightProvider implements IFlightProvider {
 
     const base = this.proxyUrl?.trim() || 'https://serpapi.com/search.json';
     return `${base}?${query.toString()}`;
+  }
+
+  buildBookingOptionsUrl(offer: FlightOffer): string {
+    const query = new URLSearchParams({
+      engine: 'google_flights',
+      departure_id: offer.origin.toUpperCase() || 'HKG',
+      arrival_id: offer.destination.toUpperCase(),
+      outbound_date: offer.departDate,
+      booking_token: offer.bookingToken || '',
+      currency: 'HKD',
+      hl: 'zh-tw',
+      gl: 'hk',
+      type: offer.tripType === 'roundtrip' ? '1' : '2',
+      api_key: this.apiKey
+    });
+
+    if (offer.tripType === 'roundtrip' && offer.returnDate) {
+      query.set('return_date', offer.returnDate);
+    }
+
+    const base = this.proxyUrl?.trim() || 'https://serpapi.com/search.json';
+    return `${base}?${query.toString()}`;
+  }
+
+  async fetchBookingOptions(
+    offer: FlightOffer,
+    whitelist: TrustedAgencyItem[]
+  ): Promise<BookingComparisonResult> {
+    if (!offer.bookingToken) {
+      throw new Error('Missing SerpApi booking_token');
+    }
+    const url = this.buildBookingOptionsUrl(offer);
+    const res = await fetch(url);
+    if (!res.ok) {
+      throw new Error(`SerpApi booking_options HTTP ${res.status}`);
+    }
+    const payload = (await res.json()) as Record<string, unknown>;
+    const parsed = parseSerpApiBookingOptions(payload, offer, whitelist);
+    return {
+      offers: parsed.offers,
+      filteredOutCount: parsed.filteredOutCount,
+      source: 'serpapi'
+    };
   }
 
   private mapSerpFlight(
@@ -158,13 +291,15 @@ class SerpApiFlightProvider implements IFlightProvider {
       tripType: params.tripType,
       priceHkd: Number(item.price || 0),
       baggageNote: knownAirline?.baggageNote || '以航空公司票價規則為準',
-      aircraft: String(firstLeg.airplane || '客機')
+      aircraft: String(firstLeg.airplane || '客機'),
+      bookingToken: item.booking_token ? String(item.booking_token) : undefined
     };
   }
 
   async searchFlights(params: FlightSearchParams): Promise<FlightSearchResponse> {
     const resolved = resolveDestination(params.destinationQuery);
     const url = this.buildRequestUrl(params, resolved.searchCodes[0]);
+    const settings = storageService.getSettings();
 
     const res = await fetch(url);
     if (!res.ok) {
@@ -181,7 +316,7 @@ class SerpApiFlightProvider implements IFlightProvider {
       .filter((x): x is FlightOffer => Boolean(x && x.priceHkd > 0));
 
     return {
-      offers: applyClientFiltersAndSort(mapped, params),
+      offers: applyClientFiltersAndSort(mapped, params, settings.trustedAgencies),
       source: 'serpapi',
       resolvedDestination: resolved
     };
@@ -217,6 +352,63 @@ class FlightService {
   }
 
   /**
+   * Fetches and strictly filters multi-platform booking quotes for a single flight.
+   * Supports SerpApi Google Flights `booking_options` (via `booking_token`) and Mock Data.
+   */
+  async getBookingOptions(
+    offer: FlightOffer,
+    whitelistOverride?: TrustedAgencyItem[]
+  ): Promise<BookingComparisonResult> {
+    const settings = storageService.getSettings();
+    const whitelist = whitelistOverride || settings.trustedAgencies;
+
+    if (
+      settings.dataSource === 'serpapi' &&
+      settings.serpApiKey.trim() &&
+      offer.bookingToken
+    ) {
+      const serpProvider = new SerpApiFlightProvider(
+        settings.serpApiKey.trim(),
+        settings.serpApiProxyUrl
+      );
+      try {
+        return await serpProvider.fetchBookingOptions(offer, whitelist);
+      } catch {
+        // Fallback smoothly to mock quotes if browser hits CORS
+        const fallbackRaw =
+          offer.rawBookingOptions || generateMockBookingOptionsForOffer(offer);
+        const filtered = filterAndRankTrustedBookings(fallbackRaw, whitelist, {
+          airlineCode: offer.airlineCode,
+          airlineNameZh: offer.airlineNameZh
+        });
+        return {
+          offers: filtered.trustedOffers,
+          filteredOutCount: filtered.filteredOutCount,
+          source: 'mock',
+          notice: 'SerpApi 即時報價連線失敗，已改用模擬多平台報價並套用你的白名單過濾。'
+        };
+      }
+    }
+
+    await new Promise((r) => setTimeout(r, 90));
+    const rawOptions = offer.rawBookingOptions || generateMockBookingOptionsForOffer(offer);
+    const { trustedOffers, filteredOutCount } = filterAndRankTrustedBookings(
+      rawOptions,
+      whitelist,
+      {
+        airlineCode: offer.airlineCode,
+        airlineNameZh: offer.airlineNameZh
+      }
+    );
+
+    return {
+      offers: trustedOffers,
+      filteredOutCount,
+      source: 'mock'
+    };
+  }
+
+  /**
    * Simulates or fetches an updated price check for a tracked route.
    * When switched to SerpApi, calls SerpApiFlightProvider automatically.
    */
@@ -248,7 +440,6 @@ class FlightService {
       };
     }
 
-    // In mock mode, apply a small realistic live price fluctuation (-6% to +4%) so user can verify alerts
     let latestPrice = best.priceHkd;
     if (searchRes.source === 'mock') {
       const factor = 0.94 + Math.random() * 0.1;

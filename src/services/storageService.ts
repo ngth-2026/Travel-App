@@ -1,3 +1,4 @@
+import { DEFAULT_TRUSTED_AGENCIES, TrustedAgencyItem } from '../config/trustedAgencies';
 import { generate7DayHistory } from './mockFlightData';
 import { NotificationSettings, SavedMilesReminder, TrackedRoute } from './types';
 
@@ -11,6 +12,7 @@ export const DEFAULT_SETTINGS: NotificationSettings = {
   dataSource: 'mock',
   serpApiKey: '',
   serpApiProxyUrl: '',
+  trustedAgencies: DEFAULT_TRUSTED_AGENCIES,
   telegram: {
     enabled: false,
     botToken: '',
@@ -26,9 +28,25 @@ export const DEFAULT_SETTINGS: NotificationSettings = {
     enabled: true,
     scheduleCron: '0 0,12 * * *',
     scheduleLabel: '每日香港時間 08:00 及 20:00',
-    repoSlug: 'your-username/flyhk-travel-assistant'
+    repoSlug: 'ngth-2026/Travel-App'
   }
 };
+
+function mergeTrustedAgencies(stored?: TrustedAgencyItem[]): TrustedAgencyItem[] {
+  if (!Array.isArray(stored) || stored.length === 0) {
+    return DEFAULT_TRUSTED_AGENCIES.map((a) => ({ ...a }));
+  }
+
+  const storedMap = new Map(stored.map((item) => [item.id, item]));
+  const mergedBuiltIns = DEFAULT_TRUSTED_AGENCIES.map((def) => {
+    const existing = storedMap.get(def.id);
+    return existing ? { ...def, enabled: existing.enabled } : { ...def };
+  });
+
+  const builtInIds = new Set(DEFAULT_TRUSTED_AGENCIES.map((d) => d.id));
+  const customOnes = stored.filter((item) => !builtInIds.has(item.id));
+  return [...mergedBuiltIns, ...customOnes];
+}
 
 export function createSeedWatchlist(): TrackedRoute[] {
   const nowIso = new Date().toISOString();
@@ -127,6 +145,7 @@ export const storageService = {
     return {
       ...DEFAULT_SETTINGS,
       ...parsed,
+      trustedAgencies: mergeTrustedAgencies(parsed.trustedAgencies),
       telegram: { ...DEFAULT_SETTINGS.telegram, ...(parsed.telegram || {}) },
       email: { ...DEFAULT_SETTINGS.email, ...(parsed.email || {}) },
       githubActions: { ...DEFAULT_SETTINGS.githubActions, ...(parsed.githubActions || {}) }

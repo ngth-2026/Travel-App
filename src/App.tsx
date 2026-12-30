@@ -267,8 +267,10 @@ export const App: React.FC = () => {
         {activeTab === 'flights' && flightsSubTab === 'search' && (
           <FlightSearchView
             watchlist={watchlist}
+            trustedAgencies={settings.trustedAgencies}
             onTrackOffer={handleOpenTrackFromOffer}
             onJumpToWatchlist={() => setFlightsSubTab('watchlist')}
+            onOpenSettings={() => setSettingsOpen(true)}
           />
         )}
 

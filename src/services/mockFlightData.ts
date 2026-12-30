@@ -1,3 +1,8 @@
+import {
+  buildAgencyBookingUrl,
+  OFFICIAL_AIRLINES_DIRECTORY,
+  RawBookingOption
+} from '../config/trustedAgencies';
 import { AirlineInfo, DestinationInfo, FlightOffer, PriceHistoryPoint, TripType } from './types';
 
 export const AIRLINES: Record<string, AirlineInfo> = {
@@ -884,6 +889,150 @@ function addDaysToIso(isoDate: string, days: number): string {
   return `${yy}-${mm}-${dd}`;
 }
 
+export function generateMockBookingOptionsForOffer(offer: {
+  id: string;
+  origin: string;
+  destination: string;
+  airlineCode: string;
+  airlineNameZh: string;
+  airlineCategory: 'traditional' | 'lcc';
+  departDate: string;
+  returnDate?: string;
+  priceHkd: number;
+  baggageNote: string;
+}): RawBookingOption[] {
+  const seed = hashSeed(`${offer.id}-${offer.airlineCode}-${offer.destination}`);
+  const officialRule = OFFICIAL_AIRLINES_DIRECTORY[offer.airlineCode];
+  const isLcc = offer.airlineCategory === 'lcc';
+
+  const urlParams = {
+    origin: offer.origin,
+    destination: offer.destination,
+    departDate: offer.departDate,
+    returnDate: offer.returnDate,
+    airlineCode: offer.airlineCode
+  };
+
+  // Realistic price deltas: LCCs are often cheapest direct on official site;
+  // traditional airlines sometimes have Trip.com / Wing On / Expedia promos slightly below or above official site.
+  const officialDelta = isLcc ? 0 : (seed % 3 === 0 ? 0 : 70 + (seed % 3) * 30);
+  const tripDelta = isLcc ? 60 + (seed % 3) * 20 : (seed % 3 === 0 ? 50 : 0);
+  const expediaDelta = 90 + (seed % 4) * 30;
+  const wingOnDelta = isLcc ? 110 + (seed % 3) * 20 : 30 + (seed % 4) * 25;
+
+  const secondaryPool: Array<{
+    agencyId: string;
+    name: string;
+    domain: string;
+    delta: number;
+    baggage: string;
+    fareNote: string;
+  }> = [
+    {
+      agencyId: 'hutchgo',
+      name: 'Hutchgo',
+      domain: 'hutchgo.com.hk',
+      delta: 120 + (seed % 3) * 20,
+      baggage: offer.baggageNote,
+      fareNote: '香港旅行社出票 · 支援港幣結算'
+    },
+    {
+      agencyId: 'booking-com',
+      name: 'Booking.com',
+      domain: 'flights.booking.com',
+      delta: 140 + (seed % 4) * 20,
+      baggage: offer.baggageNote,
+      fareNote: '即時確認電子機票'
+    },
+    {
+      agencyId: 'agoda',
+      name: 'Agoda',
+      domain: 'agoda.com',
+      delta: 80 + (seed % 3) * 30,
+      baggage: isLcc ? '7kg 手提（寄艙可於結帳加購）' : offer.baggageNote,
+      fareNote: '支援連同酒店組合優惠'
+    },
+    {
+      agencyId: 'klook',
+      name: 'Klook',
+      domain: 'klook.com',
+      delta: 110 + (seed % 2) * 30,
+      baggage: offer.baggageNote,
+      fareNote: '可賺取 Klook 積分回贈'
+    }
+  ];
+
+  const extraTrusted = secondaryPool[seed % secondaryPool.length];
+
+  const rawOptions: RawBookingOption[] = [
+    {
+      id: `${offer.id}-official`,
+      providerName: officialRule?.nameZh || `${offer.airlineNameZh}官網`,
+      providerDomain: officialRule?.domains[0],
+      priceHkd: Math.max(580, offer.priceHkd + officialDelta),
+      baggageNote: offer.baggageNote,
+      bookingUrl: buildAgencyBookingUrl('official', urlParams),
+      isOfficialAirlineHint: true,
+      fareClassNote: isLcc ? '官網直訂 · 改期加購行李最方便' : '官網直訂 · 累積里數及售後保障最高'
+    },
+    {
+      id: `${offer.id}-trip`,
+      providerName: 'Trip.com',
+      providerDomain: 'hk.trip.com',
+      priceHkd: Math.max(580, offer.priceHkd + tripDelta),
+      baggageNote: offer.baggageNote,
+      bookingUrl: buildAgencyBookingUrl('trip-com', urlParams),
+      fareClassNote: '支援香港信用卡 / AlipayHK · 24小時中文客服'
+    },
+    {
+      id: `${offer.id}-wingon`,
+      providerName: '永安旅遊 (Wing On Travel)',
+      providerDomain: 'flights.wingontravel.com',
+      priceHkd: Math.max(580, offer.priceHkd + wingOnDelta),
+      baggageNote: offer.baggageNote,
+      bookingUrl: buildAgencyBookingUrl('wing-on-travel', urlParams),
+      fareClassNote: '香港持牌老字號旅行社 · 港幣直付'
+    },
+    {
+      id: `${offer.id}-expedia`,
+      providerName: 'Expedia',
+      providerDomain: 'expedia.com.hk',
+      priceHkd: Math.max(580, offer.priceHkd + expediaDelta),
+      baggageNote: offer.baggageNote,
+      bookingUrl: buildAgencyBookingUrl('expedia', urlParams),
+      fareClassNote: '24 小時免費取消保障（視乎票價條款）'
+    },
+    {
+      id: `${offer.id}-${extraTrusted.agencyId}`,
+      providerName: extraTrusted.name,
+      providerDomain: extraTrusted.domain,
+      priceHkd: Math.max(580, offer.priceHkd + extraTrusted.delta),
+      baggageNote: extraTrusted.baggage,
+      bookingUrl: buildAgencyBookingUrl(extraTrusted.agencyId, urlParams),
+      fareClassNote: extraTrusted.fareNote
+    },
+    // Unverified overseas OTA examples included in raw pool to demonstrate strict whitelist filtering
+    {
+      id: `${offer.id}-untrusted-gotogate`,
+      providerName: 'GoToGate',
+      providerDomain: 'gotogate.com',
+      priceHkd: Math.max(520, offer.priceHkd - 90),
+      baggageNote: '未列明寄艙行李額',
+      bookingUrl: 'https://www.gotogate.com/'
+    },
+    {
+      id: `${offer.id}-untrusted-budgetair`,
+      providerName: 'BudgetAir',
+      providerDomain: 'budgetair.com',
+      priceHkd: Math.max(520, offer.priceHkd - 60),
+      baggageNote: '可能收取額外手續費',
+      bookingUrl: 'https://www.budgetair.com/'
+    }
+  ];
+
+  return rawOptions;
+}
+
 export function generateMockOffers(params: {
   origin: string;
   destinationQuery: string;
@@ -981,7 +1130,7 @@ export function generateMockOffers(params: {
       returnDate = params.tripType === 'roundtrip' ? addDaysToIso(departDate, dest.code === 'LHR' ? 9 : 5) : undefined;
     }
 
-    return {
+    const baseOffer: FlightOffer = {
       id: `${tpl.flightNumber.replace(/\s+/g, '')}-${departDate}-${params.tripType}-${idx}`,
       origin: params.origin.toUpperCase() || 'HKG',
       destination: tpl.destination,
@@ -1004,6 +1153,11 @@ export function generateMockOffers(params: {
       baggageNote: airline?.baggageNote ?? '請查閱票價條款',
       aircraft: tpl.aircraft,
       fareTag: tpl.fareTag
+    };
+
+    return {
+      ...baseOffer,
+      rawBookingOptions: generateMockBookingOptionsForOffer(baseOffer)
     };
   });
 }

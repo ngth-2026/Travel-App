@@ -1,3 +1,9 @@
+import type {
+  RawBookingOption,
+  TrustedAgencyItem,
+  VerifiedBookingOption
+} from '../config/trustedAgencies';
+
 export type AirlineCategory = 'traditional' | 'lcc';
 export type FlightTypeFilter = 'all' | 'direct' | 'connecting';
 export type AirlineCategoryFilter = 'all' | 'traditional' | 'lcc';
@@ -52,6 +58,19 @@ export interface FlightOffer {
   baggageNote: string;
   aircraft: string;
   fareTag?: string;
+  /** SerpApi Google Flights booking_token for fetching live multi-agency booking_options */
+  bookingToken?: string;
+  /** Raw unverified booking quotes (mock or pre-fetched) before whitelist filtering */
+  rawBookingOptions?: RawBookingOption[];
+  /** Number of verified trusted booking options available under current whitelist */
+  trustedPlatformCount?: number;
+}
+
+export interface BookingComparisonResult {
+  offers: VerifiedBookingOption[];
+  filteredOutCount: number;
+  source: 'mock' | 'serpapi';
+  notice?: string;
 }
 
 export interface FlightSearchParams {
@@ -99,6 +118,7 @@ export interface NotificationSettings {
   dataSource: 'mock' | 'serpapi';
   serpApiKey: string;
   serpApiProxyUrl: string;
+  trustedAgencies: TrustedAgencyItem[];
   telegram: {
     enabled: boolean;
     botToken: string;
