@@ -25,8 +25,16 @@ export interface FlightSearchResponse {
   source: 'mock' | 'serpapi';
   resolvedDestination: ReturnType<typeof resolveDestination>;
   cacheUpdatedAtHkt: string | null;
-  cachedDestinations: Array<{ code: string; cityZh: string; departDate: string; returnDate?: string | null }>;
+  cachedDestinations: Array<{
+    code: string;
+    cityZh: string;
+    departDate: string;
+    returnDate?: string | null;
+    tripType: 'roundtrip' | 'oneway';
+  }>;
   usingCachedRealData: boolean;
+  matchedCachedRoute?: CachedRouteEntry;
+  otherDateCachedRoutes: CachedRouteEntry[];
   notice?: string;
 }
 
@@ -229,7 +237,8 @@ class MockFlightProvider implements IFlightProvider {
       resolvedDestination: resolved,
       cacheUpdatedAtHkt: null,
       cachedDestinations: [],
-      usingCachedRealData: false
+      usingCachedRealData: false,
+      otherDateCachedRoutes: []
     };
   }
 }
@@ -404,28 +413,57 @@ class SerpApiFlightProvider implements IFlightProvider {
       resolvedDestination: resolved,
       cacheUpdatedAtHkt: null,
       cachedDestinations: [],
-      usingCachedRealData: false
+      usingCachedRealData: false,
+      otherDateCachedRoutes: []
     };
   }
 }
 
-function findMatchingCachedRoute(
-  cache: FlightsCachePayload,
+function matchesRouteOriginAndDest(
+  entry: CachedRouteEntry,
   origin: string,
   resolvedDest: ReturnType<typeof resolveDestination>,
   rawQuery: string
-): CachedRouteEntry | undefined {
+): boolean {
   const normOrigin = (origin || 'HKG').toUpperCase();
-  const qUpper = rawQuery.trim().toUpperCase();
+  if ((entry.origin || 'HKG').toUpperCase() !== normOrigin) return false;
 
-  return cache.routes.find((entry) => {
-    if ((entry.origin || 'HKG').toUpperCase() !== normOrigin) return false;
-    const entryDest = (entry.destination || '').toUpperCase();
-    if (entryDest === qUpper) return true;
-    if (resolvedDest.searchCodes.includes(entryDest)) return true;
-    if (entry.destinationCityZh && entry.destinationCityZh === resolvedDest.cityZh) return true;
-    return false;
-  });
+  const qUpper = rawQuery.trim().toUpperCase();
+  const entryDest = (entry.destination || '').toUpperCase();
+  if (entryDest === qUpper) return true;
+  if (resolvedDest.searchCodes.includes(entryDest)) return true;
+  if (entry.destinationCityZh && entry.destinationCityZh === resolvedDest.cityZh) return true;
+  return false;
+}
+
+function matchesRouteDatesAndTrip(entry: CachedRouteEntry, params: FlightSearchParams): boolean {
+  if (entry.tripType !== params.tripType) return false;
+
+  if (params.dateMode === 'specific') {
+    if (entry.departDate !== params.departDate) return false;
+    if (params.tripType === 'roundtrip') {
+      return (entry.returnDate || '') === (params.returnDate || '');
+    }
+    return true;
+  }
+
+  // Flexible month mode: cached departDate must fall within the selected YYYY-MM month
+  return Boolean(params.flexibleMonth && entry.departDate.startsWith(params.flexibleMonth));
+}
+
+export function filterOffersForCachedRoute(
+  entry: CachedRouteEntry,
+  params: FlightSearchParams,
+  whitelist: TrustedAgencyItem[]
+): FlightOffer[] {
+  const realOffers: FlightOffer[] = (entry.flights || []).map((f) => ({
+    ...f,
+    departDate: f.departDate || entry.departDate,
+    returnDate: entry.tripType === 'roundtrip' ? f.returnDate || entry.returnDate || undefined : undefined,
+    tripType: entry.tripType,
+    isRealData: true
+  }));
+  return applyClientFiltersAndSort(realOffers, params, whitelist);
 }
 
 class FlightService {
@@ -452,34 +490,36 @@ class FlightService {
               code: r.destination,
               cityZh: r.destinationCityZh,
               departDate: r.departDate,
-              returnDate: r.returnDate
+              returnDate: r.returnDate,
+              tripType: r.tripType
             }))
         : [];
 
-    // 1. Prefer real Google Flights data from public/data/flights_cache.json when available for this route
-    if (cache && cache.source === 'serpapi' && cache.routes.length > 0) {
-      const matchedRoute = findMatchingCachedRoute(
-        cache,
-        params.origin,
-        resolved,
-        params.destinationQuery
-      );
+    const sameDestRoutes =
+      cache && cache.source === 'serpapi'
+        ? cache.routes.filter(
+            (r) =>
+              Array.isArray(r.flights) &&
+              r.flights.length > 0 &&
+              matchesRouteOriginAndDest(r, params.origin, resolved, params.destinationQuery)
+          )
+        : [];
 
-      if (matchedRoute && Array.isArray(matchedRoute.flights) && matchedRoute.flights.length > 0) {
-        const realOffers: FlightOffer[] = matchedRoute.flights.map((f) => ({
-          ...f,
-          isRealData: true
-        }));
+    // 1. STRICT match: origin + destination + tripType + exact depart/return dates (or flexible month)
+    const exactMatch = sameDestRoutes.find((r) => matchesRouteDatesAndTrip(r, params));
+    const otherDateCachedRoutes = sameDestRoutes.filter((r) => r !== exactMatch);
 
-        return {
-          offers: applyClientFiltersAndSort(realOffers, params, settings.trustedAgencies),
-          source: 'serpapi',
-          resolvedDestination: resolved,
-          cacheUpdatedAtHkt: cache.updatedAtHkt,
-          cachedDestinations,
-          usingCachedRealData: true
-        };
-      }
+    if (exactMatch) {
+      return {
+        offers: filterOffersForCachedRoute(exactMatch, params, settings.trustedAgencies),
+        source: 'serpapi',
+        resolvedDestination: resolved,
+        cacheUpdatedAtHkt: cache?.updatedAtHkt || null,
+        cachedDestinations,
+        usingCachedRealData: true,
+        matchedCachedRoute: exactMatch,
+        otherDateCachedRoutes
+      };
     }
 
     // 2. Direct frontend SerpApi mode if user manually configured key + proxy
@@ -490,7 +530,8 @@ class FlightService {
         return {
           ...liveRes,
           cacheUpdatedAtHkt: cache?.updatedAtHkt || null,
-          cachedDestinations
+          cachedDestinations,
+          otherDateCachedRoutes
         };
       } catch {
         const fallback = await this.mockProvider.searchFlights(params);
@@ -498,18 +539,20 @@ class FlightService {
           ...fallback,
           cacheUpdatedAtHkt: cache?.updatedAtHkt || null,
           cachedDestinations,
+          otherDateCachedRoutes,
           notice:
             'SerpApi 前端直連失敗（瀏覽器受 CORS 限制或金鑰無效），已退回香港模擬數據。建議透過 GitHub Actions 自動更新真實快取。'
         };
       }
     }
 
-    // 3. Graceful fallback to realistic Hong Kong Mock Data
+    // 3. Graceful fallback to realistic Hong Kong Mock Data (with strictly bound selected dates)
     const mockRes = await this.mockProvider.searchFlights(params);
     return {
       ...mockRes,
       cacheUpdatedAtHkt: cache?.updatedAtHkt || null,
-      cachedDestinations
+      cachedDestinations,
+      otherDateCachedRoutes
     };
   }
 

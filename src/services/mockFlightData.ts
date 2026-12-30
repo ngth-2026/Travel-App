@@ -1120,14 +1120,20 @@ export function generateMockOffers(params: {
     const priceHkd = Math.max(680, rawPrice);
 
     let departDate = params.departDate;
-    let returnDate: string | undefined = params.tripType === 'roundtrip' ? params.returnDate : undefined;
+    let returnDate: string | undefined =
+      params.tripType === 'roundtrip' && params.returnDate ? params.returnDate : undefined;
 
     if (params.dateMode === 'flexible') {
       const flexMonth = params.flexibleMonth || '2027-04';
       const candidateDays = [4, 7, 11, 14, 18, 21, 25];
       const dayNum = candidateDays[(idx + (hashSeed(seedKey) % 3)) % candidateDays.length];
       departDate = `${flexMonth}-${String(dayNum).padStart(2, '0')}`;
-      returnDate = params.tripType === 'roundtrip' ? addDaysToIso(departDate, dest.code === 'LHR' ? 9 : 5) : undefined;
+      returnDate =
+        params.tripType === 'roundtrip'
+          ? addDaysToIso(departDate, dest.code === 'LHR' ? 9 : 5)
+          : undefined;
+    } else if (params.tripType === 'roundtrip' && departDate && (!returnDate || returnDate < departDate)) {
+      returnDate = addDaysToIso(departDate, 4);
     }
 
     const baseOffer: FlightOffer = {

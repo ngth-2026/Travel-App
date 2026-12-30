@@ -20,10 +20,12 @@ import { AIRLINES, DESTINATIONS, resolveDestination } from '../services/mockFlig
 import {
   buildGoogleFlightsJumpUrl,
   buildTripComJumpUrl,
+  filterOffersForCachedRoute,
   flightService
 } from '../services/flightService';
 import {
   AirlineCategoryFilter,
+  CachedRouteEntry,
   DateMode,
   FlightOffer,
   FlightSearchParams,
@@ -63,6 +65,22 @@ function formatDurationZh(minutes: number): string {
   return m > 0 ? `${h}小時${m}分` : `${h}小時`;
 }
 
+function addDaysIso(isoDate: string, days: number): string {
+  const parts = isoDate.split('-').map(Number);
+  if (parts.length !== 3 || parts.some(Number.isNaN)) return isoDate;
+  const dt = new Date(Date.UTC(parts[0], parts[1] - 1, parts[2] + days));
+  const yy = dt.getUTCFullYear();
+  const mm = String(dt.getUTCMonth() + 1).padStart(2, '0');
+  const dd = String(dt.getUTCDate()).padStart(2, '0');
+  return `${yy}-${mm}-${dd}`;
+}
+
+function formatDateRangeShort(depart: string, ret?: string | null): string {
+  const d = depart.slice(5).replace('-', '/');
+  if (!ret) return d;
+  return `${d}~${ret.slice(5).replace('-', '/')}`;
+}
+
 export const FlightSearchView: React.FC<FlightSearchViewProps> = ({
   watchlist,
   trustedAgencies,
@@ -89,12 +107,48 @@ export const FlightSearchView: React.FC<FlightSearchViewProps> = ({
   const [dataSource, setDataSource] = useState<'mock' | 'serpapi'>('mock');
   const [cacheUpdatedAtHkt, setCacheUpdatedAtHkt] = useState<string | null>(null);
   const [cachedDestinations, setCachedDestinations] = useState<
-    Array<{ code: string; cityZh: string; departDate: string; returnDate?: string | null }>
+    Array<{
+      code: string;
+      cityZh: string;
+      departDate: string;
+      returnDate?: string | null;
+      tripType: 'roundtrip' | 'oneway';
+    }>
   >([]);
   const [usingCachedRealData, setUsingCachedRealData] = useState(false);
+  const [matchedCachedRoute, setMatchedCachedRoute] = useState<CachedRouteEntry | undefined>(
+    undefined
+  );
+  const [otherDateCachedRoutes, setOtherDateCachedRoutes] = useState<CachedRouteEntry[]>([]);
+  const [viewingOtherCachedRoute, setViewingOtherCachedRoute] =
+    useState<CachedRouteEntry | null>(null);
   const [notice, setNotice] = useState<string | undefined>(undefined);
   const [resolvedLabel, setResolvedLabel] = useState('東京 (NRT/HND)');
   const [comparingOffer, setComparingOffer] = useState<FlightOffer | null>(null);
+
+  const handleDepartDateChange = (nextDepart: string) => {
+    setDepartDate(nextDepart);
+    if (nextDepart && (!returnDate || returnDate < nextDepart)) {
+      setReturnDate(addDaysIso(nextDepart, 4));
+    }
+  };
+
+  const handleSelectCachedShortcut = (cd: {
+    code: string;
+    cityZh: string;
+    departDate: string;
+    returnDate?: string | null;
+    tripType: 'roundtrip' | 'oneway';
+  }) => {
+    setDestinationQuery(cd.cityZh);
+    setTripType(cd.tripType);
+    setDateMode('specific');
+    setDepartDate(cd.departDate);
+    if (cd.tripType === 'roundtrip' && cd.returnDate) {
+      setReturnDate(cd.returnDate);
+    }
+    setViewingOtherCachedRoute(null);
+  };
 
   const currentParams: FlightSearchParams = useMemo(
     () => ({
@@ -127,6 +181,7 @@ export const FlightSearchView: React.FC<FlightSearchViewProps> = ({
 
   useEffect(() => {
     let cancelled = false;
+    setViewingOtherCachedRoute(null);
     const runSearch = async () => {
       setLoading(true);
       const res = await flightService.searchFlights(currentParams);
@@ -136,6 +191,8 @@ export const FlightSearchView: React.FC<FlightSearchViewProps> = ({
         setCacheUpdatedAtHkt(res.cacheUpdatedAtHkt);
         setCachedDestinations(res.cachedDestinations);
         setUsingCachedRealData(res.usingCachedRealData);
+        setMatchedCachedRoute(res.matchedCachedRoute);
+        setOtherDateCachedRoutes(res.otherDateCachedRoutes);
         setNotice(res.notice);
         setResolvedLabel(
           `${res.resolvedDestination.cityZh} (${res.resolvedDestination.searchCodes.join('/')})`
@@ -170,6 +227,40 @@ export const FlightSearchView: React.FC<FlightSearchViewProps> = ({
 
   const popularDestinations = DESTINATIONS.filter((d) => d.popular);
 
+  const selectedDateLabel = useMemo(() => {
+    if (dateMode === 'flexible') {
+      return `${flexibleMonth.replace('-', '年')}月（彈性）`;
+    }
+    return tripType === 'roundtrip' ? `${departDate} ~ ${returnDate}` : `${departDate}（單程）`;
+  }, [dateMode, flexibleMonth, tripType, departDate, returnDate]);
+
+  const displayedOffers = useMemo(() => {
+    if (viewingOtherCachedRoute) {
+      return filterOffersForCachedRoute(viewingOtherCachedRoute, currentParams, trustedAgencies);
+    }
+    return offers;
+  }, [viewingOtherCachedRoute, currentParams, trustedAgencies, offers]);
+
+  const effectiveDataSource: 'mock' | 'serpapi' = viewingOtherCachedRoute ? 'serpapi' : dataSource;
+
+  const displayedDateHeaderLabel = useMemo(() => {
+    if (viewingOtherCachedRoute) {
+      const range =
+        viewingOtherCachedRoute.tripType === 'roundtrip' && viewingOtherCachedRoute.returnDate
+          ? `${viewingOtherCachedRoute.departDate} ~ ${viewingOtherCachedRoute.returnDate}`
+          : `${viewingOtherCachedRoute.departDate}（單程）`;
+      return `${range}（其他已追蹤日期真實快取）`;
+    }
+    if (usingCachedRealData && matchedCachedRoute) {
+      const range =
+        matchedCachedRoute.tripType === 'roundtrip' && matchedCachedRoute.returnDate
+          ? `${matchedCachedRoute.departDate} ~ ${matchedCachedRoute.returnDate}`
+          : `${matchedCachedRoute.departDate}（單程）`;
+      return `${range}（真實即時快取）`;
+    }
+    return selectedDateLabel;
+  }, [viewingOtherCachedRoute, usingCachedRealData, matchedCachedRoute, selectedDateLabel]);
+
   const liveJumpUrls = useMemo(() => {
     const dest = resolveDestination(destinationQuery);
     const destCode = dest.searchCodes[0] || dest.code;
@@ -203,15 +294,15 @@ export const FlightSearchView: React.FC<FlightSearchViewProps> = ({
     <div className="view-stack">
       {/* Real vs Mock Data Status & Last Updated Strip */}
       <div
-        className={`data-status-bar ${dataSource === 'serpapi' ? 'status-real' : 'status-mock'}`}
+        className={`data-status-bar ${effectiveDataSource === 'serpapi' ? 'status-real' : 'status-mock'}`}
         role="status"
       >
         <div className="status-left">
           <span
-            className={`status-pill ${dataSource === 'serpapi' ? 'pill-real' : 'pill-mock'}`}
+            className={`status-pill ${effectiveDataSource === 'serpapi' ? 'pill-real' : 'pill-mock'}`}
           >
             <span className="status-dot" aria-hidden="true" />
-            {dataSource === 'serpapi' ? '真實數據 · Google Flights' : '模擬數據'}
+            {effectiveDataSource === 'serpapi' ? '真實數據 · Google Flights' : '模擬數據'}
           </span>
           <span className="status-updated">
             <Clock size={13} />
@@ -223,15 +314,15 @@ export const FlightSearchView: React.FC<FlightSearchViewProps> = ({
 
         {!usingCachedRealData && cachedDestinations.length > 0 && (
           <div className="status-cached-shortcuts">
-            <span>已有真實快取：</span>
+            <span>已追蹤真實快取：</span>
             {cachedDestinations.map((cd) => (
               <button
                 key={`${cd.code}-${cd.departDate}`}
                 type="button"
                 className="cached-route-chip"
-                onClick={() => setDestinationQuery(cd.cityZh)}
+                onClick={() => handleSelectCachedShortcut(cd)}
               >
-                {cd.cityZh} {cd.code}
+                {cd.cityZh} {cd.code} · {formatDateRangeShort(cd.departDate, cd.returnDate)}
               </button>
             ))}
           </div>
@@ -358,7 +449,7 @@ export const FlightSearchView: React.FC<FlightSearchViewProps> = ({
                   id="input-depart-date"
                   type="date"
                   value={departDate}
-                  onChange={(e) => setDepartDate(e.target.value)}
+                  onChange={(e) => handleDepartDateChange(e.target.value)}
                 />
               </div>
             </label>
@@ -554,6 +645,86 @@ export const FlightSearchView: React.FC<FlightSearchViewProps> = ({
         </div>
       )}
 
+      {/* Missing Exact Cached Date Banner */}
+      {!loading && !usingCachedRealData && (
+        <div className="no-exact-cache-banner" role="status">
+          <div className="no-cache-copy">
+            <strong>目前暫無 {selectedDateLabel} 的已追蹤即時票價</strong>
+            <p>
+              {viewingOtherCachedRoute ? (
+                <>
+                  現正顯示其他已追蹤日期（
+                  <strong>
+                    {viewingOtherCachedRoute.departDate}
+                    {viewingOtherCachedRoute.tripType === 'roundtrip' &&
+                    viewingOtherCachedRoute.returnDate
+                      ? ` ~ ${viewingOtherCachedRoute.returnDate}`
+                      : '（單程）'}
+                  </strong>
+                  ）的真實快取票價作參考，並非你原本搜尋的 {selectedDateLabel}。
+                </>
+              ) : (
+                <>
+                  系統已嚴格比對出發及回程日期，不會誤將其他月份的快取當成本次結果；下方現顯示{' '}
+                  <strong>{selectedDateLabel}</strong> 的模擬參考票價。
+                </>
+              )}
+            </p>
+          </div>
+
+          <div className="no-cache-actions">
+            <a
+              id="btn-banner-google-flights"
+              href={liveJumpUrls.googleFlights}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn btn-primary btn-sm"
+            >
+              立即在 Google Flights 查此日期 <ExternalLink size={13} />
+            </a>
+            <a
+              id="btn-banner-trip-com"
+              href={liveJumpUrls.tripCom}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn btn-secondary btn-sm"
+            >
+              Trip.com 查此日期 <ExternalLink size={13} />
+            </a>
+
+            {otherDateCachedRoutes.length > 0 &&
+              (viewingOtherCachedRoute ? (
+                <button
+                  type="button"
+                  id="btn-exit-other-cached"
+                  className="btn btn-secondary btn-sm"
+                  onClick={() => setViewingOtherCachedRoute(null)}
+                >
+                  返回 {selectedDateLabel} 結果
+                </button>
+              ) : (
+                otherDateCachedRoutes.map((altRoute) => {
+                  const altRange =
+                    altRoute.tripType === 'roundtrip' && altRoute.returnDate
+                      ? `${altRoute.departDate} ~ ${altRoute.returnDate}`
+                      : `${altRoute.departDate}（單程）`;
+                  return (
+                    <button
+                      key={altRoute.routeId}
+                      type="button"
+                      id={`btn-show-other-cached-${altRoute.routeId}`}
+                      className="btn btn-secondary btn-sm btn-other-cached"
+                      onClick={() => setViewingOtherCachedRoute(altRoute)}
+                    >
+                      顯示其他已追蹤日期的參考票價（{altRange}）
+                    </button>
+                  );
+                })
+              ))}
+          </div>
+        </div>
+      )}
+
       {/* Result Header */}
       <div className="results-meta">
         <div>
@@ -561,10 +732,10 @@ export const FlightSearchView: React.FC<FlightSearchViewProps> = ({
             {origin} → {resolvedLabel}
           </h2>
           <p className="section-sub">
-            {dateMode === 'flexible' ? `${flexibleMonth.replace('-', '年')}月彈性出發` : `${departDate} 出發`}
+            {displayedDateHeaderLabel}
             {' · '}
-            找到 <strong>{offers.length}</strong> 個航班組合
-            {dataSource === 'mock' ? '（模擬票價）' : '（即時票價）'}
+            找到 <strong>{displayedOffers.length}</strong> 個航班組合
+            {effectiveDataSource === 'mock' ? '（模擬參考票價）' : '（真實 Google Flights 票價）'}
           </p>
         </div>
       </div>
@@ -572,7 +743,7 @@ export const FlightSearchView: React.FC<FlightSearchViewProps> = ({
       {/* Flight Result Cards */}
       {loading ? (
         <div className="empty-state card">正在搜尋香港出發最新航班...</div>
-      ) : offers.length === 0 ? (
+      ) : displayedOffers.length === 0 ? (
         <div className="empty-state card">
           <p>找不到符合目前篩選條件的航班。</p>
           <button
@@ -589,9 +760,14 @@ export const FlightSearchView: React.FC<FlightSearchViewProps> = ({
         </div>
       ) : (
         <div className="flight-list">
-          {offers.map((offer, index) => {
+          {displayedOffers.map((offer, index) => {
             const airline = AIRLINES[offer.airlineCode];
             const tracked = isOfferTracked(offer);
+            const cardDateDisplay =
+              offer.tripType === 'roundtrip' && offer.returnDate
+                ? `${offer.departDate} ~ ${offer.returnDate}`
+                : offer.departDate;
+
             return (
               <article key={offer.id} className="card flight-card">
                 <div className="flight-card-top">
@@ -671,7 +847,7 @@ export const FlightSearchView: React.FC<FlightSearchViewProps> = ({
                   <div className="flight-meta-notes">
                     <span className="meta-item">
                       <Calendar size={13} />
-                      {offer.returnDate ? `${offer.departDate} ~ ${offer.returnDate}` : offer.departDate}
+                      {cardDateDisplay}
                     </span>
                     <span className="meta-item">
                       <Luggage size={13} />
