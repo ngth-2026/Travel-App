@@ -16,12 +16,13 @@ import {
   SlidersHorizontal
 } from 'lucide-react';
 import { TrustedAgencyItem } from '../config/trustedAgencies';
-import { AIRLINES, DESTINATIONS, resolveDestination } from '../services/mockFlightData';
+import { AIRLINES, DESTINATIONS } from '../services/mockFlightData';
 import {
   buildGoogleFlightsJumpUrl,
   buildTripComJumpUrl,
   filterOffersForCachedRoute,
-  flightService
+  flightService,
+  resolveJumpIataCode
 } from '../services/flightService';
 import {
   AirlineCategoryFilter,
@@ -262,26 +263,27 @@ export const FlightSearchView: React.FC<FlightSearchViewProps> = ({
   }, [viewingOtherCachedRoute, usingCachedRealData, matchedCachedRoute, selectedDateLabel]);
 
   const liveJumpUrls = useMemo(() => {
-    const dest = resolveDestination(destinationQuery);
-    const destCode = dest.searchCodes[0] || dest.code;
-    const jumpDepart = dateMode === 'flexible' ? `${flexibleMonth}-10` : departDate;
+    const originCode = resolveJumpIataCode(origin, 'HKG');
+    const destCode = resolveJumpIataCode(destinationQuery, 'TYO');
+    const safeFlexMonth = /^\d{4}-\d{2}$/.test(flexibleMonth) ? flexibleMonth : '2027-04';
+    const jumpDepart = dateMode === 'flexible' ? `${safeFlexMonth}-01` : departDate;
     const jumpReturn =
       tripType === 'roundtrip'
         ? dateMode === 'flexible'
-          ? `${flexibleMonth}-15`
+          ? addDaysIso(`${safeFlexMonth}-01`, 5)
           : returnDate
         : undefined;
 
     return {
       googleFlights: buildGoogleFlightsJumpUrl({
-        origin,
+        origin: originCode,
         destination: destCode,
         departDate: jumpDepart,
         returnDate: jumpReturn,
         tripType
       }),
       tripCom: buildTripComJumpUrl({
-        origin,
+        origin: originCode,
         destination: destCode,
         departDate: jumpDepart,
         returnDate: jumpReturn,

@@ -43,8 +43,102 @@ export interface IFlightProvider {
   searchFlights(params: FlightSearchParams): Promise<FlightSearchResponse>;
 }
 
+const EXTRA_CITY_IATA_MAP: Record<string, string> = {
+  香港: 'HKG',
+  'hong kong': 'HKG',
+  澳門: 'MFM',
+  macau: 'MFM',
+  東京: 'TYO',
+  tokyo: 'TYO',
+  成田: 'NRT',
+  羽田: 'HND',
+  大阪: 'KIX',
+  osaka: 'KIX',
+  關西: 'KIX',
+  台北: 'TPE',
+  臺北: 'TPE',
+  taipei: 'TPE',
+  桃園: 'TPE',
+  首爾: 'ICN',
+  seoul: 'ICN',
+  仁川: 'ICN',
+  倫敦: 'LHR',
+  london: 'LHR',
+  希斯路: 'LHR',
+  札幌: 'CTS',
+  sapporo: 'CTS',
+  北海道: 'CTS',
+  曼谷: 'BKK',
+  bangkok: 'BKK',
+  新加坡: 'SIN',
+  singapore: 'SIN',
+  福岡: 'FUK',
+  沖繩: 'OKA',
+  名古屋: 'NGO',
+  雪梨: 'SYD',
+  悉尼: 'SYD',
+  墨爾本: 'MEL',
+  溫哥華: 'YVR',
+  多倫多: 'YYZ',
+  巴黎: 'CDG',
+  紐約: 'JFK'
+};
+
 /**
- * Builds a live Google Flights search URL in HKD & Traditional Chinese for ad-hoc dates/routes.
+ * Converts Chinese/English city names or airport codes into a strict 3-letter uppercase IATA code.
+ */
+export function resolveJumpIataCode(input: string, fallback = 'TYO'): string {
+  const trimmed = (input || '').trim();
+  if (!trimmed) return fallback;
+
+  const upper = trimmed.toUpperCase();
+  // Exact 3-letter ASCII IATA code (e.g. HKG, KIX, NRT, HND, TYO, TPE, ICN, LHR)
+  if (/^[A-Z]{3}$/.test(upper)) {
+    return upper;
+  }
+
+  // Extract parenthesized 3-letter code if present (e.g. "大阪 (KIX)")
+  const parenMatch = upper.match(/\(([A-Z]{3})\)/);
+  if (parenMatch) {
+    return parenMatch[1];
+  }
+
+  const lower = trimmed.toLowerCase();
+  if (EXTRA_CITY_IATA_MAP[lower]) {
+    return EXTRA_CITY_IATA_MAP[lower];
+  }
+  for (const [key, code] of Object.entries(EXTRA_CITY_IATA_MAP)) {
+    if (lower.includes(key)) {
+      return code;
+    }
+  }
+
+  const resolved = resolveDestination(trimmed);
+  if (/^[A-Z]{3}$/.test(resolved.code)) {
+    return resolved.code;
+  }
+  return resolved.searchCodes[0] || fallback;
+}
+
+/**
+ * Normalizes date strings (YYYY-MM-DD, DD/MM/YYYY, YYYY/MM/DD) strictly into YYYY-MM-DD.
+ */
+export function normalizeYmdDate(input?: string): string {
+  if (!input) return '';
+  const trimmed = input.trim();
+  const ymd = trimmed.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})$/);
+  if (ymd) {
+    return `${ymd[1]}-${ymd[2].padStart(2, '0')}-${ymd[3].padStart(2, '0')}`;
+  }
+  const dmy = trimmed.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})$/);
+  if (dmy) {
+    return `${dmy[3]}-${dmy[2].padStart(2, '0')}-${dmy[1].padStart(2, '0')}`;
+  }
+  return trimmed;
+}
+
+/**
+ * Builds an exact Google Flights live search URL in HKD & Traditional Chinese.
  */
 export function buildGoogleFlightsJumpUrl(params: {
   origin: string;
@@ -53,23 +147,20 @@ export function buildGoogleFlightsJumpUrl(params: {
   returnDate?: string;
   tripType: 'roundtrip' | 'oneway';
 }): string {
-  const origin = (params.origin || 'HKG').toUpperCase();
-  const dest = (params.destination || 'NRT').toUpperCase();
-  const depart = params.departDate || '2027-04-10';
-  const query =
-    params.tripType === 'roundtrip' && params.returnDate
-      ? `Flights from ${origin} to ${dest} on ${depart} returning ${params.returnDate}`
-      : `One way flights from ${origin} to ${dest} on ${depart}`;
+  const originCode = resolveJumpIataCode(params.origin, 'HKG');
+  const destCode = resolveJumpIataCode(params.destination, 'TYO');
+  const departDate = normalizeYmdDate(params.departDate) || '2027-04-01';
+  const returnDate = normalizeYmdDate(params.returnDate);
 
-  const qs = new URLSearchParams({
-    q: query,
-    curr: 'HKD',
-    hl: 'zh-TW',
-    gl: 'HK'
-  });
-  return `https://www.google.com/travel/flights?${qs.toString()}`;
+  if (params.tripType === 'roundtrip' && returnDate) {
+    return `https://www.google.com/travel/flights?q=Flights%20to%20${destCode}%20from%20${originCode}%20on%20${departDate}%20through%20${returnDate}&curr=HKD&hl=zh-TW`;
+  }
+  return `https://www.google.com/travel/flights?q=Flights%20to%20${destCode}%20from%20${originCode}%20on%20${departDate}%20oneway&curr=HKD&hl=zh-TW`;
 }
 
+/**
+ * Builds an exact Trip.com Hong Kong Traditional Chinese (HKD) live search URL.
+ */
 export function buildTripComJumpUrl(params: {
   origin: string;
   destination: string;
@@ -77,11 +168,16 @@ export function buildTripComJumpUrl(params: {
   returnDate?: string;
   tripType: 'roundtrip' | 'oneway';
 }): string {
+  const originCode = resolveJumpIataCode(params.origin, 'HKG');
+  const destCode = resolveJumpIataCode(params.destination, 'TYO');
+  const departDate = normalizeYmdDate(params.departDate) || '2027-04-01';
+  const returnDate = normalizeYmdDate(params.returnDate);
+
   return buildAgencyBookingUrl('trip-com', {
-    origin: params.origin,
-    destination: params.destination,
-    departDate: params.departDate,
-    returnDate: params.tripType === 'roundtrip' ? params.returnDate : undefined
+    origin: originCode,
+    destination: destCode,
+    departDate,
+    returnDate: params.tripType === 'roundtrip' && returnDate ? returnDate : undefined
   });
 }
 

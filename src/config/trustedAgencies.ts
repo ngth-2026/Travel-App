@@ -399,8 +399,10 @@ export function buildAgencyBookingUrl(
     case 'trip-com': {
       const o = origin.toLowerCase();
       const d = dest.toLowerCase();
-      const tripPart = returnDate ? `&rdate=${returnDate}&flighttype=rt` : '&flighttype=ow';
-      return `https://hk.trip.com/flights/${o}-to-${d}/tickets-${o}-${d}?dcity=${o}&acity=${d}&ddate=${departDate}${tripPart}&curr=HKD`;
+      if (returnDate) {
+        return `https://hk.trip.com/flights/showfarefirst?dcity=${o}&acity=${d}&ddate=${departDate}&rdate=${returnDate}&triptype=rt&class=y&quantity=1&curr=HKD`;
+      }
+      return `https://hk.trip.com/flights/showfarefirst?dcity=${o}&acity=${d}&ddate=${departDate}&triptype=ow&class=y&quantity=1&curr=HKD`;
     }
     case 'expedia': {
       const trip = returnDate ? 'roundtrip' : 'oneway';
