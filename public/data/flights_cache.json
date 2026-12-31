@@ -1,8 +1,8 @@
 {
   "version": 1,
   "source": "serpapi",
-  "updatedAtHkt": "2026-12-31 00:22 HKT",
-  "updatedAtIso": "2026-12-31T00:22:16+08:00",
+  "updatedAtHkt": "2026-12-31 11:48 HKT",
+  "updatedAtIso": "2026-12-31T11:48:43+08:00",
   "quotaSummary": {
     "serpApiCallsUsed": 14,
     "maxQuotesPerRoute": 3
@@ -44,7 +44,7 @@
           "priceHkd": 2314,
           "baggageNote": "隨身物品（寄艙另購）",
           "aircraft": "Airbus A321neo",
-          "bookingToken": "WyJDalJJU0VkWk5ESmtaMUJsY2tsQlJUZDRNR2RDUnkwdExTMHRMUzB0TFhCcWRHNHlNVUZCUVVGQlIzTXhURGMwVGpaNFdtdEJFZ1ZWVHpnME9Sb0tDSW9TRUFBYUEwaExSRGdjY01mbUFRPT0iLFtbIkhLRyIsIjIwMjctMDQtMTAiLCJOUlQiLG51bGwsIlVPIiwiNjUyIl1dLFtbIk5SVCIsIjIwMjctMDQtMTUiLCJIS0ciLG51bGwsIlVPIiwiODQ5Il1dXQ==",
+          "bookingToken": "WyJDalJJTTBrM1pIVXRTVFkzWmxWQlFqWk9jM2RDUnkwdExTMHRMUzB0TFhCbWFuUXhNVUZCUVVGQlIzTXhNRXRqUzBjMVZHMUJFZ1ZWVHpnME9Sb0tDSW9TRUFBYUEwaExSRGdjY01ibUFRPT0iLFtbIkhLRyIsIjIwMjctMDQtMTAiLCJOUlQiLG51bGwsIlVPIiwiNjUyIl1dLFtbIk5SVCIsIjIwMjctMDQtMTUiLCJIS0ciLG51bGwsIlVPIiwiODQ5Il1dXQ==",
           "rawBookingOptions": [
             {
               "id": "real-official-0-UO",
@@ -96,7 +96,7 @@
               "providerDomain": "google.com",
               "displayProviderName": "Booking.com",
               "matchedAgencyId": "booking-com",
-              "priceHkd": 2773,
+              "priceHkd": 2668,
               "baggageNote": "1 free carry-on",
               "bookingUrl": "https://www.google.com/travel/clk/f",
               "isOfficialAirlineHint": false,
@@ -157,7 +157,7 @@
               "providerDomain": "google.com",
               "displayProviderName": "Booking.com",
               "matchedAgencyId": "booking-com",
-              "priceHkd": 2773,
+              "priceHkd": 2668,
               "baggageNote": "1 free carry-on",
               "bookingUrl": "https://www.google.com/travel/clk/f",
               "isOfficialAirlineHint": false,
@@ -192,7 +192,7 @@
           "priceHkd": 2334,
           "baggageNote": "隨身物品（寄艙另購）",
           "aircraft": "Airbus A321neo",
-          "bookingToken": "WyJDalJJYVc5UVNVNUZZMUZEWjBGQlJXVkJaRUZDUnkwdExTMHRMUzB0Y0daaWJISXlOVUZCUVVGQlIzTXhURGhKUVhwVU1FVkJFZ1ZWVHpnME9Sb0tDSjRTRUFBYUEwaExSRGdjY01ib0FRPT0iLFtbIkhLRyIsIjIwMjctMDQtMTAiLCJOUlQiLG51bGwsIlVPIiwiODU0Il1dLFtbIk5SVCIsIjIwMjctMDQtMTUiLCJIS0ciLG51bGwsIlVPIiwiODQ5Il1dXQ==",
+          "bookingToken": "WyJDalJJUkRBNVVscHBTVWR3ZWxsQlFVZ3RhRkZDUnkwdExTMHRMUzB0TFMxMmRIVm5NVUZCUVVGQlIzTXhNRXR6UjBGUGMzTkJFZ1ZWVHpnME9Sb0tDSjRTRUFBYUEwaExSRGdjY01Yb0FRPT0iLFtbIkhLRyIsIjIwMjctMDQtMTAiLCJOUlQiLG51bGwsIlVPIiwiODU0Il1dLFtbIk5SVCIsIjIwMjctMDQtMTUiLCJIS0ciLG51bGwsIlVPIiwiODQ5Il1dXQ==",
           "rawBookingOptions": [
             {
               "id": "real-official-0-UO",
@@ -244,7 +244,7 @@
               "providerDomain": "google.com",
               "displayProviderName": "Booking.com",
               "matchedAgencyId": "booking-com",
-              "priceHkd": 2805,
+              "priceHkd": 2684,
               "baggageNote": "1 free carry-on",
               "bookingUrl": "https://www.google.com/travel/clk/f",
               "isOfficialAirlineHint": false,
@@ -305,7 +305,7 @@
               "providerDomain": "google.com",
               "displayProviderName": "Booking.com",
               "matchedAgencyId": "booking-com",
-              "priceHkd": 2805,
+              "priceHkd": 2684,
               "baggageNote": "1 free carry-on",
               "bookingUrl": "https://www.google.com/travel/clk/f",
               "isOfficialAirlineHint": false,
@@ -315,7 +315,7 @@
               "isCheapest": false
             }
           ],
-          "filteredOutCount": 3,
+          "filteredOutCount": 5,
           "trustedPlatformCount": 4
         },
         {
@@ -340,7 +340,7 @@
           "priceHkd": 2334,
           "baggageNote": "隨身物品（寄艙另購）",
           "aircraft": "Airbus A321neo",
-          "bookingToken": "WyJDalJJV1hWNVZuVndkbHBtZWtGQlNHTldVV2RDUnkwdExTMHRMUzB0YjNsaVltUXlOVUZCUVVGQlIzTXhURGhSVEROdWVVdEJFZ1ZWVHpnME9Sb0tDSjRTRUFBYUEwaExSRGdjY01ib0FRPT0iLFtbIkhLRyIsIjIwMjctMDQtMTAiLCJOUlQiLG51bGwsIlVPIiwiODcwIl1dLFtbIk5SVCIsIjIwMjctMDQtMTUiLCJIS0ciLG51bGwsIlVPIiwiODQ5Il1dXQ==",
+          "bookingToken": "WyJDalJJVlZCeFIwOVlXa3RRZWpCQlExcFlaR2RDUnkwdExTMHRMUzB0TFMxMmQyeDNPVUZCUVVGQlIzTXhNRXhKUlc5RVRrZEJFZ1ZWVHpnME9Sb0tDSjRTRUFBYUEwaExSRGdjY01Yb0FRPT0iLFtbIkhLRyIsIjIwMjctMDQtMTAiLCJOUlQiLG51bGwsIlVPIiwiODcwIl1dLFtbIk5SVCIsIjIwMjctMDQtMTUiLCJIS0ciLG51bGwsIlVPIiwiODQ5Il1dXQ==",
           "rawBookingOptions": [
             {
               "id": "real-official-0-UO",
@@ -392,7 +392,7 @@
               "providerDomain": "google.com",
               "displayProviderName": "Trip.com",
               "matchedAgencyId": "trip-com",
-              "priceHkd": 2439,
+              "priceHkd": 2435,
               "baggageNote": "1 free carry-on",
               "bookingUrl": "https://www.google.com/travel/clk/f",
               "isOfficialAirlineHint": false,
@@ -407,7 +407,7 @@
               "providerDomain": "google.com",
               "displayProviderName": "Booking.com",
               "matchedAgencyId": "booking-com",
-              "priceHkd": 2687,
+              "priceHkd": 2688,
               "baggageNote": "1 free carry-on",
               "bookingUrl": "https://www.google.com/travel/clk/f",
               "isOfficialAirlineHint": false,
@@ -468,7 +468,7 @@
               "providerDomain": "google.com",
               "displayProviderName": "Trip.com",
               "matchedAgencyId": "trip-com",
-              "priceHkd": 2439,
+              "priceHkd": 2435,
               "baggageNote": "1 free carry-on",
               "bookingUrl": "https://www.google.com/travel/clk/f",
               "isOfficialAirlineHint": false,
@@ -483,7 +483,7 @@
               "providerDomain": "google.com",
               "displayProviderName": "Booking.com",
               "matchedAgencyId": "booking-com",
-              "priceHkd": 2687,
+              "priceHkd": 2688,
               "baggageNote": "1 free carry-on",
               "bookingUrl": "https://www.google.com/travel/clk/f",
               "isOfficialAirlineHint": false,
@@ -493,7 +493,7 @@
               "isCheapest": false
             }
           ],
-          "filteredOutCount": 4,
+          "filteredOutCount": 6,
           "trustedPlatformCount": 5
         },
         {
@@ -623,7 +623,7 @@
           "departDate": "2027-04-10",
           "returnDate": "2027-04-15",
           "tripType": "roundtrip",
-          "priceHkd": 2543,
+          "priceHkd": 2537,
           "baggageNote": "以航空公司票價規則為準",
           "aircraft": "Airbus A320",
           "bookingToken": null,
@@ -650,7 +650,7 @@
           "departDate": "2027-04-10",
           "returnDate": "2027-04-15",
           "tripType": "roundtrip",
-          "priceHkd": 2725,
+          "priceHkd": 2717,
           "baggageNote": "以航空公司票價規則為準",
           "aircraft": "Airbus A330",
           "bookingToken": null,
@@ -677,7 +677,7 @@
           "departDate": "2027-04-10",
           "returnDate": "2027-04-15",
           "tripType": "roundtrip",
-          "priceHkd": 2725,
+          "priceHkd": 2717,
           "baggageNote": "以航空公司票價規則為準",
           "aircraft": "Airbus A321",
           "bookingToken": null,
@@ -731,7 +731,7 @@
           "departDate": "2027-04-10",
           "returnDate": "2027-04-15",
           "tripType": "roundtrip",
-          "priceHkd": 3212,
+          "priceHkd": 3197,
           "baggageNote": "以航空公司票價規則為準",
           "aircraft": "Airbus A320",
           "bookingToken": null,
@@ -752,127 +752,9 @@
       "flexibleMonth": null,
       "tripType": "roundtrip",
       "targetPriceHkd": 2200,
-      "lowestPriceHkd": 2838,
+      "lowestPriceHkd": 2868,
       "isTargetHit": false,
       "flights": [
-        {
-          "id": "serp-UO862-2027-05-01-5",
-          "origin": "HKG",
-          "destination": "KIX",
-          "destinationCityZh": "大阪",
-          "destinationAirportZh": "關西國際機場",
-          "airlineCode": "UO",
-          "airlineNameZh": "HK Express",
-          "airlineCategory": "lcc",
-          "flightNumber": "UO 862",
-          "departTime": "15:50",
-          "arriveTime": "20:35",
-          "nextDayArrival": false,
-          "durationMinutes": 225,
-          "stops": 0,
-          "stopoverInfo": null,
-          "departDate": "2027-05-01",
-          "returnDate": "2027-05-05",
-          "tripType": "roundtrip",
-          "priceHkd": 2838,
-          "baggageNote": "隨身物品（寄艙另購）",
-          "aircraft": "Airbus A320neo",
-          "bookingToken": "WyJDalJJVm1GTE9HMDFkbW94U0dkQlNVeFNVR2RDUnkwdExTMHRMUzB0TFc5NWJuRXpNRUZCUVVGQlIzTXhURGc0U1dWR1JHVkJFZ1ZWVHpnMU1Sb0tDTFFXRUFBYUEwaExSRGdjY09DZEFnPT0iLFtbIkhLRyIsIjIwMjctMDUtMDEiLCJLSVgiLG51bGwsIlVPIiwiODYyIl1dLFtbIktJWCIsIjIwMjctMDUtMDUiLCJIS0ciLG51bGwsIlVPIiwiODUxIl1dXQ==",
-          "rawBookingOptions": [
-            {
-              "id": "real-ota-1-booking-com",
-              "providerName": "Booking.com",
-              "providerDomain": "google.com",
-              "displayProviderName": "Booking.com",
-              "matchedAgencyId": "booking-com",
-              "priceHkd": 2838,
-              "baggageNote": "1 free carry-on",
-              "bookingUrl": "https://www.google.com/travel/clk/f",
-              "isOfficialAirlineHint": false,
-              "fareClassNote": "SerpApi 即時代理報價",
-              "trustType": "trusted_ota",
-              "trustBadgeLabel": "✅ 可信代理",
-              "isCheapest": true
-            },
-            {
-              "id": "real-official-0-UO",
-              "providerName": "Hong Kong Express",
-              "providerDomain": "google.com",
-              "displayProviderName": "HK Express 官網",
-              "priceHkd": 2868,
-              "baggageNote": "1 free carry-on",
-              "bookingUrl": "https://www.google.com/travel/clk/f",
-              "isOfficialAirlineHint": true,
-              "fareClassNote": "官網直訂 · SerpApi 即時報價",
-              "trustType": "official",
-              "trustBadgeLabel": "🛡️ 官網直購",
-              "isCheapest": false
-            },
-            {
-              "id": "real-ota-2-expedia",
-              "providerName": "Expedia",
-              "providerDomain": "google.com",
-              "displayProviderName": "Expedia 香港",
-              "matchedAgencyId": "expedia",
-              "priceHkd": 2868,
-              "baggageNote": "1 free carry-on",
-              "bookingUrl": "https://www.google.com/travel/clk/f",
-              "isOfficialAirlineHint": false,
-              "fareClassNote": "SerpApi 即時代理報價",
-              "trustType": "trusted_ota",
-              "trustBadgeLabel": "✅ 可信代理",
-              "isCheapest": false
-            }
-          ],
-          "verifiedBookingOptions": [
-            {
-              "id": "real-ota-1-booking-com",
-              "providerName": "Booking.com",
-              "providerDomain": "google.com",
-              "displayProviderName": "Booking.com",
-              "matchedAgencyId": "booking-com",
-              "priceHkd": 2838,
-              "baggageNote": "1 free carry-on",
-              "bookingUrl": "https://www.google.com/travel/clk/f",
-              "isOfficialAirlineHint": false,
-              "fareClassNote": "SerpApi 即時代理報價",
-              "trustType": "trusted_ota",
-              "trustBadgeLabel": "✅ 可信代理",
-              "isCheapest": true
-            },
-            {
-              "id": "real-official-0-UO",
-              "providerName": "Hong Kong Express",
-              "providerDomain": "google.com",
-              "displayProviderName": "HK Express 官網",
-              "priceHkd": 2868,
-              "baggageNote": "1 free carry-on",
-              "bookingUrl": "https://www.google.com/travel/clk/f",
-              "isOfficialAirlineHint": true,
-              "fareClassNote": "官網直訂 · SerpApi 即時報價",
-              "trustType": "official",
-              "trustBadgeLabel": "🛡️ 官網直購",
-              "isCheapest": false
-            },
-            {
-              "id": "real-ota-2-expedia",
-              "providerName": "Expedia",
-              "providerDomain": "google.com",
-              "displayProviderName": "Expedia 香港",
-              "matchedAgencyId": "expedia",
-              "priceHkd": 2868,
-              "baggageNote": "1 free carry-on",
-              "bookingUrl": "https://www.google.com/travel/clk/f",
-              "isOfficialAirlineHint": false,
-              "fareClassNote": "SerpApi 即時代理報價",
-              "trustType": "trusted_ota",
-              "trustBadgeLabel": "✅ 可信代理",
-              "isCheapest": false
-            }
-          ],
-          "filteredOutCount": 1,
-          "trustedPlatformCount": 3
-        },
         {
           "id": "serp-UO688-2027-05-01-4",
           "origin": "HKG",
@@ -895,7 +777,7 @@
           "priceHkd": 2868,
           "baggageNote": "隨身物品（寄艙另購）",
           "aircraft": "Airbus A321neo",
-          "bookingToken": "WyJDalJJVERjM1ZGUnljbDlKUVhOQlJFdDZZbEZDUnkwdExTMHRMUzB0TFhscFltZDRNa0ZCUVVGQlIzTXhURGgzVGxoMlpFMUJFZ1ZWVHpnMU1Sb0tDTFFXRUFBYUEwaExSRGdjY09DZEFnPT0iLFtbIkhLRyIsIjIwMjctMDUtMDEiLCJLSVgiLG51bGwsIlVPIiwiNjg4Il1dLFtbIktJWCIsIjIwMjctMDUtMDUiLCJIS0ciLG51bGwsIlVPIiwiODUxIl1dXQ==",
+          "bookingToken": "WyJDalJJVUdkdlJFTlRabmhUZDFGQlEyZHVXRUZDUnkwdExTMHRMUzB0TFMxMmQzaDZPVUZCUVVGQlIzTXhNRXhaVERCbk4yMUJFZ1ZWVHpnMU1Sb0tDTFFXRUFBYUEwaExSRGdjY042ZEFnPT0iLFtbIkhLRyIsIjIwMjctMDUtMDEiLCJLSVgiLG51bGwsIlVPIiwiNjg4Il1dLFtbIktJWCIsIjIwMjctMDUtMDUiLCJIS0ciLG51bGwsIlVPIiwiODUxIl1dXQ==",
           "rawBookingOptions": [
             {
               "id": "real-official-0-UO",
@@ -928,8 +810,156 @@
               "isCheapest": true
             }
           ],
-          "filteredOutCount": 0,
+          "filteredOutCount": 1,
           "trustedPlatformCount": 1
+        },
+        {
+          "id": "serp-UO862-2027-05-01-5",
+          "origin": "HKG",
+          "destination": "KIX",
+          "destinationCityZh": "大阪",
+          "destinationAirportZh": "關西國際機場",
+          "airlineCode": "UO",
+          "airlineNameZh": "HK Express",
+          "airlineCategory": "lcc",
+          "flightNumber": "UO 862",
+          "departTime": "15:50",
+          "arriveTime": "20:35",
+          "nextDayArrival": false,
+          "durationMinutes": 225,
+          "stops": 0,
+          "stopoverInfo": null,
+          "departDate": "2027-05-01",
+          "returnDate": "2027-05-05",
+          "tripType": "roundtrip",
+          "priceHkd": 2868,
+          "baggageNote": "隨身物品（寄艙另購）",
+          "aircraft": "Airbus A320neo",
+          "bookingToken": "WyJDalJJUXkxTFEyTm9hM0JmVGtsQlEydExRbEZDUnkwdExTMHRMUzB0TFMxMmRHNWhOMEZCUVVGQlIzTXhNRXhuVEdVdGMydEJFZ1ZWVHpnMU1Sb0tDTFFXRUFBYUEwaExSRGdjY042ZEFnPT0iLFtbIkhLRyIsIjIwMjctMDUtMDEiLCJLSVgiLG51bGwsIlVPIiwiODYyIl1dLFtbIktJWCIsIjIwMjctMDUtMDUiLCJIS0ciLG51bGwsIlVPIiwiODUxIl1dXQ==",
+          "rawBookingOptions": [
+            {
+              "id": "real-official-0-UO",
+              "providerName": "Hong Kong Express",
+              "providerDomain": "google.com",
+              "displayProviderName": "HK Express 官網",
+              "priceHkd": 2868,
+              "baggageNote": "1 free carry-on",
+              "bookingUrl": "https://www.google.com/travel/clk/f",
+              "isOfficialAirlineHint": true,
+              "fareClassNote": "官網直訂 · SerpApi 即時報價",
+              "trustType": "official",
+              "trustBadgeLabel": "🛡️ 官網直購",
+              "isCheapest": true
+            },
+            {
+              "id": "real-ota-1-expedia",
+              "providerName": "Expedia",
+              "providerDomain": "google.com",
+              "displayProviderName": "Expedia 香港",
+              "matchedAgencyId": "expedia",
+              "priceHkd": 2868,
+              "baggageNote": "1 free carry-on",
+              "bookingUrl": "https://www.google.com/travel/clk/f",
+              "isOfficialAirlineHint": false,
+              "fareClassNote": "SerpApi 即時代理報價",
+              "trustType": "trusted_ota",
+              "trustBadgeLabel": "✅ 可信代理",
+              "isCheapest": true
+            },
+            {
+              "id": "real-ota-3-hutchgo",
+              "providerName": "hutchgo.com",
+              "providerDomain": "google.com",
+              "displayProviderName": "Hutchgo 縱橫遊/和記旅遊",
+              "matchedAgencyId": "hutchgo",
+              "priceHkd": 2911,
+              "baggageNote": "1 free carry-on",
+              "bookingUrl": "https://www.google.com/travel/clk/f",
+              "isOfficialAirlineHint": false,
+              "fareClassNote": "SerpApi 即時代理報價",
+              "trustType": "trusted_ota",
+              "trustBadgeLabel": "✅ 可信代理",
+              "isCheapest": false
+            },
+            {
+              "id": "real-ota-2-booking-com",
+              "providerName": "Booking.com",
+              "providerDomain": "google.com",
+              "displayProviderName": "Booking.com",
+              "matchedAgencyId": "booking-com",
+              "priceHkd": 3212,
+              "baggageNote": "1 free carry-on",
+              "bookingUrl": "https://www.google.com/travel/clk/f",
+              "isOfficialAirlineHint": false,
+              "fareClassNote": "SerpApi 即時代理報價",
+              "trustType": "trusted_ota",
+              "trustBadgeLabel": "✅ 可信代理",
+              "isCheapest": false
+            }
+          ],
+          "verifiedBookingOptions": [
+            {
+              "id": "real-official-0-UO",
+              "providerName": "Hong Kong Express",
+              "providerDomain": "google.com",
+              "displayProviderName": "HK Express 官網",
+              "priceHkd": 2868,
+              "baggageNote": "1 free carry-on",
+              "bookingUrl": "https://www.google.com/travel/clk/f",
+              "isOfficialAirlineHint": true,
+              "fareClassNote": "官網直訂 · SerpApi 即時報價",
+              "trustType": "official",
+              "trustBadgeLabel": "🛡️ 官網直購",
+              "isCheapest": true
+            },
+            {
+              "id": "real-ota-1-expedia",
+              "providerName": "Expedia",
+              "providerDomain": "google.com",
+              "displayProviderName": "Expedia 香港",
+              "matchedAgencyId": "expedia",
+              "priceHkd": 2868,
+              "baggageNote": "1 free carry-on",
+              "bookingUrl": "https://www.google.com/travel/clk/f",
+              "isOfficialAirlineHint": false,
+              "fareClassNote": "SerpApi 即時代理報價",
+              "trustType": "trusted_ota",
+              "trustBadgeLabel": "✅ 可信代理",
+              "isCheapest": true
+            },
+            {
+              "id": "real-ota-3-hutchgo",
+              "providerName": "hutchgo.com",
+              "providerDomain": "google.com",
+              "displayProviderName": "Hutchgo 縱橫遊/和記旅遊",
+              "matchedAgencyId": "hutchgo",
+              "priceHkd": 2911,
+              "baggageNote": "1 free carry-on",
+              "bookingUrl": "https://www.google.com/travel/clk/f",
+              "isOfficialAirlineHint": false,
+              "fareClassNote": "SerpApi 即時代理報價",
+              "trustType": "trusted_ota",
+              "trustBadgeLabel": "✅ 可信代理",
+              "isCheapest": false
+            },
+            {
+              "id": "real-ota-2-booking-com",
+              "providerName": "Booking.com",
+              "providerDomain": "google.com",
+              "displayProviderName": "Booking.com",
+              "matchedAgencyId": "booking-com",
+              "priceHkd": 3212,
+              "baggageNote": "1 free carry-on",
+              "bookingUrl": "https://www.google.com/travel/clk/f",
+              "isOfficialAirlineHint": false,
+              "fareClassNote": "SerpApi 即時代理報價",
+              "trustType": "trusted_ota",
+              "trustBadgeLabel": "✅ 可信代理",
+              "isCheapest": false
+            }
+          ],
+          "filteredOutCount": 4,
+          "trustedPlatformCount": 4
         },
         {
           "id": "serp-UO686-2027-05-01-0",
@@ -950,26 +980,11 @@
           "departDate": "2027-05-01",
           "returnDate": "2027-05-05",
           "tripType": "roundtrip",
-          "priceHkd": 3008,
+          "priceHkd": 3038,
           "baggageNote": "隨身物品（寄艙另購）",
           "aircraft": "Airbus A321neo",
-          "bookingToken": "WyJDalJJVVdWVVNGcGhkekZOUTJOQlNFTnpSMUZDUnkwdExTMHRMUzB0TFc5NVkydDZOa0ZCUVVGQlIzTXhURGxKVFc1YVpHdEJFZ1ZWVHpnMU1Sb0tDTjRYRUFBYUEwaExSRGdjY05pdUFnPT0iLFtbIkhLRyIsIjIwMjctMDUtMDEiLCJLSVgiLG51bGwsIlVPIiwiNjg2Il1dLFtbIktJWCIsIjIwMjctMDUtMDUiLCJIS0ciLG51bGwsIlVPIiwiODUxIl1dXQ==",
+          "bookingToken": "WyJDalJJV21WT1VUaE9WSGxhYTJOQlFVbHllR2RDUnkwdExTMHRMWFozWm5NeE1TMXVNa0ZCUVVGQlIzTXhNRXgzUm5CSU1GRkJFZ1ZWVHpnMU1Sb0tDTjRYRUFBYUEwaExSRGdjY05hdUFnPT0iLFtbIkhLRyIsIjIwMjctMDUtMDEiLCJLSVgiLG51bGwsIlVPIiwiNjg2Il1dLFtbIktJWCIsIjIwMjctMDUtMDUiLCJIS0ciLG51bGwsIlVPIiwiODUxIl1dXQ==",
           "rawBookingOptions": [
-            {
-              "id": "real-ota-1-booking-com",
-              "providerName": "Booking.com",
-              "providerDomain": "google.com",
-              "displayProviderName": "Booking.com",
-              "matchedAgencyId": "booking-com",
-              "priceHkd": 3008,
-              "baggageNote": "1 free carry-on",
-              "bookingUrl": "https://www.google.com/travel/clk/f",
-              "isOfficialAirlineHint": false,
-              "fareClassNote": "SerpApi 即時代理報價",
-              "trustType": "trusted_ota",
-              "trustBadgeLabel": "✅ 可信代理",
-              "isCheapest": true
-            },
             {
               "id": "real-official-0-UO",
               "providerName": "Hong Kong Express",
@@ -982,10 +997,10 @@
               "fareClassNote": "官網直訂 · SerpApi 即時報價",
               "trustType": "official",
               "trustBadgeLabel": "🛡️ 官網直購",
-              "isCheapest": false
+              "isCheapest": true
             },
             {
-              "id": "real-ota-2-expedia",
+              "id": "real-ota-1-expedia",
               "providerName": "Expedia",
               "providerDomain": "google.com",
               "displayProviderName": "Expedia 香港",
@@ -997,15 +1012,30 @@
               "fareClassNote": "SerpApi 即時代理報價",
               "trustType": "trusted_ota",
               "trustBadgeLabel": "✅ 可信代理",
-              "isCheapest": false
+              "isCheapest": true
             },
             {
-              "id": "real-ota-6-hutchgo",
+              "id": "real-ota-3-hutchgo",
               "providerName": "hutchgo.com",
               "providerDomain": "google.com",
               "displayProviderName": "Hutchgo 縱橫遊/和記旅遊",
               "matchedAgencyId": "hutchgo",
               "priceHkd": 3084,
+              "baggageNote": "1 free carry-on",
+              "bookingUrl": "https://www.google.com/travel/clk/f",
+              "isOfficialAirlineHint": false,
+              "fareClassNote": "SerpApi 即時代理報價",
+              "trustType": "trusted_ota",
+              "trustBadgeLabel": "✅ 可信代理",
+              "isCheapest": false
+            },
+            {
+              "id": "real-ota-2-booking-com",
+              "providerName": "Booking.com",
+              "providerDomain": "google.com",
+              "displayProviderName": "Booking.com",
+              "matchedAgencyId": "booking-com",
+              "priceHkd": 3377,
               "baggageNote": "1 free carry-on",
               "bookingUrl": "https://www.google.com/travel/clk/f",
               "isOfficialAirlineHint": false,
@@ -1017,21 +1047,6 @@
           ],
           "verifiedBookingOptions": [
             {
-              "id": "real-ota-1-booking-com",
-              "providerName": "Booking.com",
-              "providerDomain": "google.com",
-              "displayProviderName": "Booking.com",
-              "matchedAgencyId": "booking-com",
-              "priceHkd": 3008,
-              "baggageNote": "1 free carry-on",
-              "bookingUrl": "https://www.google.com/travel/clk/f",
-              "isOfficialAirlineHint": false,
-              "fareClassNote": "SerpApi 即時代理報價",
-              "trustType": "trusted_ota",
-              "trustBadgeLabel": "✅ 可信代理",
-              "isCheapest": true
-            },
-            {
               "id": "real-official-0-UO",
               "providerName": "Hong Kong Express",
               "providerDomain": "google.com",
@@ -1043,10 +1058,10 @@
               "fareClassNote": "官網直訂 · SerpApi 即時報價",
               "trustType": "official",
               "trustBadgeLabel": "🛡️ 官網直購",
-              "isCheapest": false
+              "isCheapest": true
             },
             {
-              "id": "real-ota-2-expedia",
+              "id": "real-ota-1-expedia",
               "providerName": "Expedia",
               "providerDomain": "google.com",
               "displayProviderName": "Expedia 香港",
@@ -1058,10 +1073,10 @@
               "fareClassNote": "SerpApi 即時代理報價",
               "trustType": "trusted_ota",
               "trustBadgeLabel": "✅ 可信代理",
-              "isCheapest": false
+              "isCheapest": true
             },
             {
-              "id": "real-ota-6-hutchgo",
+              "id": "real-ota-3-hutchgo",
               "providerName": "hutchgo.com",
               "providerDomain": "google.com",
               "displayProviderName": "Hutchgo 縱橫遊/和記旅遊",
@@ -1074,9 +1089,24 @@
               "trustType": "trusted_ota",
               "trustBadgeLabel": "✅ 可信代理",
               "isCheapest": false
+            },
+            {
+              "id": "real-ota-2-booking-com",
+              "providerName": "Booking.com",
+              "providerDomain": "google.com",
+              "displayProviderName": "Booking.com",
+              "matchedAgencyId": "booking-com",
+              "priceHkd": 3377,
+              "baggageNote": "1 free carry-on",
+              "bookingUrl": "https://www.google.com/travel/clk/f",
+              "isOfficialAirlineHint": false,
+              "fareClassNote": "SerpApi 即時代理報價",
+              "trustType": "trusted_ota",
+              "trustBadgeLabel": "✅ 可信代理",
+              "isCheapest": false
             }
           ],
-          "filteredOutCount": 3,
+          "filteredOutCount": 4,
           "trustedPlatformCount": 4
         },
         {
